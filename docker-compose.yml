@@ -1,0 +1,52 @@
+name: jahan-rayaneh
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: jahan-db
+    environment:
+      POSTGRES_USER: jahan
+      POSTGRES_PASSWORD: jahan_secret
+      POSTGRES_DB: jahanrayaneh
+      # Persian text needs ICU/locale support; default is fine for UTF-8
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jahan -d jahanrayaneh"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jahan-api
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: jahan
+      DB_PASSWORD: jahan_secret
+      DB_NAME: jahanrayaneh
+      ADMIN_KEY: jahan-admin-key
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    container_name: jahan-web
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  db-data:

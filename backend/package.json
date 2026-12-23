@@ -1,0 +1,14 @@
+{
+  "name": "jahan-rayaneh-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REST API for the Jahan Rayaneh shop",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

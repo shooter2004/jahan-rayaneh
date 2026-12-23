@@ -1,0 +1,6 @@
+.git
+.gitignore
+README.md
+backend/
+node_modules
+*.log
