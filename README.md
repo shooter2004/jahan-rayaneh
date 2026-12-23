@@ -9,6 +9,8 @@
 ## شخصی‌سازی
 
 - نام کسب‌وکار و متن‌ها: `index.html`
-- رنگ‌ها و چیدمان: `styles.css`
-- محصولات و تعاملات: `script.js`
+- رنگ‌ها و چیدمان: `assets/css/styles.css`
+- محصولات و تعاملات: `assets/js/script.js`
+- تصاویر محصولات: `assets/images/`
+- صفحات مجله: `blog/`
 
