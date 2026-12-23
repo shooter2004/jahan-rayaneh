@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت | جهان رایانه</title>
+  <meta name="robots" content="noindex" />
+  <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#211b35;--muted:#817b91;--purple:#6c35cf;--pink:#ef4c9a;--lav:#f5f0ff;--line:#e9e3f2}
+    *{box-sizing:border-box}body{margin:0;font-family:Estedad,Arial,sans-serif;background:#fbfaff;color:var(--ink);line-height:1.7}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+    .logo{font-weight:800;font-size:17px}.logo b{color:var(--pink)}
+    header .spacer{flex:1}
+    button{font:inherit;cursor:pointer}
+    .logout-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 14px;font-size:11px}
+    .logout-btn:hover{border-color:var(--pink);color:var(--pink)}
+    .wrap{max-width:1050px;margin:auto;padding:24px 28px}
+    .tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+    .tab{border:1px solid var(--line);background:#fff;color:#5f596d;border-radius:20px;padding:7px 18px;font-size:12px;font-weight:700}
+    .tab.active{background:linear-gradient(100deg,var(--purple),#9c4ed2);color:#fff;border-color:transparent}
+    .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+    .card h3{margin:0 0 10px;font-size:14px}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .meta{color:var(--muted);font-size:10.5px}
+    .badge{display:inline-block;background:var(--lav);color:var(--purple);border-radius:6px;padding:2px 9px;font-size:10px;font-weight:700}
+    .badge.pink{background:#ffe2ee;color:#d73d7e}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:right;color:var(--muted);font-size:10.5px;padding:8px 6px;border-bottom:2px solid var(--lav)}
+    td{padding:9px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
+    select{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11px;background:#fff}
+    .del-btn{border:1px solid #ffd2e2;background:#fff;color:#d73d7e;border-radius:8px;padding:4px 11px;font-size:10.5px}
+    .del-btn:hover{background:#d73d7e;color:#fff}
+    .empty{color:var(--muted);font-size:12px;text-align:center;padding:24px}
+    input,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:12px;width:100%}
+    textarea{resize:vertical;min-height:70px}
+    label{font-size:11px;font-weight:700;display:block;margin:10px 0 5px}
+    .submit-btn{background:linear-gradient(100deg,var(--purple),#9c4ed2);color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:12px;font-weight:700;margin-top:14px}
+    .submit-btn:hover{opacity:.92}
+    .toast{position:fixed;bottom:22px;right:22px;background:#2c2046;color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;opacity:0;transform:translateY(70px);transition:.3s;z-index:50}
+    .toast.show{opacity:1;transform:translateY(0)}
+    /* login */
+    .login{min-height:100vh;display:grid;place-items:center;padding:20px}
+    .login-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px;max-width:380px;width:100%}
+    .login-card h2{margin:0 0 6px;font-size:18px}
+    .login-card p{color:var(--muted);font-size:11px;margin:0 0 8px}
+    .hidden{display:none !important}
+    .img-cell{width:64px}.img-cell img{width:60px;height:44px;object-fit:cover;border-radius:7px}
+  </style>
+</head>
+<body>
+  <div class="login" id="loginScreen">
+    <div class="login-card">
+      <h2>پنل مدیریت جهان رایانه</h2>
+      <p>کلید مدیریت را وارد کنید</p>
+      <input type="password" id="keyInput" placeholder="admin key" />
+      <button class="submit-btn" id="loginBtn" style="width:100%">ورود</button>
+      <p class="meta" style="margin-top:10px">کلید پیش‌فرض: jahan-admin-key</p>
+    </div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <header>
+      <span class="logo">پنل مدیریت <b>جهان رایانه</b></span>
+      <span class="spacer"></span>
+      <a href="/" style="font-size:11px;color:var(--purple);text-decoration:none">مشاهده سایت ↗</a>
+      <button class="logout-btn" id="logoutBtn">خروج</button>
+    </header>
+    <div class="wrap">
+      <div class="tabs">
+        <button class="tab active" data-tab="orders">سفارش‌ها</button>
+        <button class="tab" data-tab="messages">پیام‌ها</button>
+        <button class="tab" data-tab="products">محصولات</button>
+        <button class="tab" data-tab="add">افزودن محصول</button>
+      </div>
+
+      <section id="tab-orders"></section>
+      <section id="tab-messages" class="hidden"></section>
+      <section id="tab-products" class="hidden"></section>
+
+      <section id="tab-add" class="hidden">
+        <div class="card">
+          <h3>افزودن محصول جدید</h3>
+          <div class="row">
+            <div style="flex:2"><label>نام محصول</label><input id="p-name" /></div>
+            <div style="flex:1"><label>برند</label>
+              <select id="p-brand"><option value="">— بدون برند —</option><option>ASUS</option><option>LENOVO</option><option>HP</option><option>MSI</option></select>
+            </div>
+          </div>
+          <div class="row">
+            <div style="flex:1"><label>دسته</label>
+              <select id="p-cat"><option value="laptop">لپ‌تاپ</option><option value="accessory">جانبی</option><option value="office">ماشین‌های اداری</option></select>
+            </div>
+            <div style="flex:1"><label>برچسب (اختیاری)</label><input id="p-tag" placeholder="مثلا: پرفروش" /></div>
+            <div style="flex:2"><label>مسیر عکس</label><input id="p-image" placeholder="assets/images/product-5.jpg" /></div>
+          </div>
+          <label>توضیح کوتاه (زیر عکس)</label>
+          <input id="p-desc" />
+          <label>مشخصات (هر خط یک مورد)</label>
+          <textarea id="p-specs" placeholder="پردازنده: ...&#10;رم: ..."></textarea>
+          <button class="submit-btn" id="addProductBtn">ثبت محصول</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $=s=>document.querySelector(s);
+    let KEY=localStorage.getItem('jr_admin_key')||'';
+    function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+    async function api(path,opts={}){
+      const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-admin-key':KEY,...(opts.headers||{})}});
+      if(r.status===401){logout();throw new Error('unauthorized')}
+      if(!r.ok)throw new Error('api error');
+      return r.json();
+    }
+    function logout(){localStorage.removeItem('jr_admin_key');KEY='';$('#panel').classList.add('hidden');$('#loginScreen').classList.remove('hidden')}
+    async function tryLogin(k){
+      const old=KEY;KEY=k;
+      try{await api('/api/admin/orders');localStorage.setItem('jr_admin_key',k);$('#loginScreen').classList.add('hidden');$('#panel').classList.remove('hidden');boot()}
+      catch(e){KEY=old;toast('کلید اشتباه است')}
+    }
+    $('#loginBtn').addEventListener('click',()=>tryLogin($('#keyInput').value.trim()));
+    $('#keyInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginBtn').click()});
+    $('#logoutBtn').addEventListener('click',logout);
+
+    document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
+      ['orders','messages','products','add'].forEach(id=>$('#tab-'+id).classList.toggle('hidden',t.dataset.tab!==id));
+    }));
+
+    const fa=n=>new Date(n).toLocaleDateString('fa-IR');
+    const statusLabels={new:'جدید',contacted:'تماس گرفته شد',done:'انجام شد',canceled:'لغو شد'};
+
+    async function loadOrders(){
+      const box=$('#tab-orders');
+      try{
+        const orders=await api('/api/admin/orders');
+        box.innerHTML=orders.length?'<div class="card"><table><tr><th>#</th><th>مشتری</th><th>تلفن</th><th>اقلام</th><th>وضعیت</th><th>تاریخ</th></tr>'+
+          orders.map(o=>`<tr><td>${o.id}</td><td>${o.customer_name}<br><small class="meta">${o.note||''}</small></td><td><a href="tel:${o.phone}" style="color:var(--purple);text-decoration:none">${o.phone}</a></td><td>${o.items.map(i=>`${i.product} ×${i.qty}`).join('<br>')}</td><td><select data-order="${o.id}">${Object.entries(statusLabels).map(([k,v])=>`<option value="${k}"${k===o.status?' selected':''}>${v}</option>`).join('')}</select></td><td class="meta">${fa(o.created_at)}</td></tr>`).join('')+'</table></div>'
+        :'<div class="card empty">هنوز سفارشی ثبت نشده است</div>';
+        box.querySelectorAll('select[data-order]').forEach(s=>s.addEventListener('change',async()=>{
+          await api('/api/admin/orders/'+s.dataset.order,{method:'PATCH',body:JSON.stringify({status:s.value})});
+          toast('وضعیت به‌روزرسانی شد ✓');
+        }));
+      }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت سفارش‌ها</div>'}
+    }
+    async function loadMessages(){
+      const box=$('#tab-messages');
+      try{
+        const msgs=await api('/api/admin/messages');
+        box.innerHTML=msgs.length?msgs.map(m=>`<div class="card"><div class="row"><b style="font-size:12px">${m.name||'—'}</b><span class="badge pink">${m.contact}</span><span class="meta">${fa(m.created_at)}</span></div>${m.body?`<p style="font-size:12px;margin:8px 0 0">${m.body}</p>`:''}</div>`).join('')
+        :'<div class="card empty">پیامی ثبت نشده است</div>';
+      }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت پیام‌ها</div>'}
+    }
+    async function loadProducts(){
+      const box=$('#tab-products');
+      try{
+        const rows=await api('/api/products?category=all');
+        box.innerHTML='<div class="card"><table><tr><th></th><th>نام</th><th>دسته</th><th>برند</th><th></th></tr>'+
+          rows.map(p=>`<tr><td class="img-cell"><img src="${p.image}" alt=""></td><td>${p.name}</td><td><span class="badge">${p.category_slug}</span></td><td>${p.brand||'—'}</td><td><button class="del-btn" data-del="${p.id}">حذف</button></td></tr>`).join('')+'</table></div>';
+        box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
+          if(!confirm('این محصول حذف شود؟'))return;
+          await api('/api/admin/products/'+b.dataset.del,{method:'DELETE'});
+          toast('محصول حذف شد ✓');loadProducts();
+        }));
+      }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت محصولات</div>'}
+    }
+    $('#addProductBtn').addEventListener('click',async()=>{
+      const specs=$('#p-specs').value.split('\n').map(s=>s.trim()).filter(Boolean);
+      try{
+        await api('/api/admin/products',{method:'POST',body:JSON.stringify({
+          name:$('#p-name').value.trim(),category_slug:$('#p-cat').value,
+          brand:$('#p-brand').value||null,tag:$('#p-tag').value.trim()||null,
+          image:$('#p-image').value.trim(),short_desc:$('#p-desc').value.trim(),specs
+        })});
+        toast('محصول ثبت شد ✓');
+        ['p-name','p-tag','p-image','p-desc','p-specs'].forEach(id=>$('#'+id).value='');
+        loadProducts();
+      }catch(e){toast('خطا در ثبت محصول — فیلدهای لازم را کامل کنید')}
+    });
+
+    function boot(){loadOrders();loadMessages();loadProducts()}
+    if(KEY){tryLogin(KEY)}
+  </script>
+</body>
+</html>
