@@ -48,6 +48,44 @@
 
   <footer><div class="footer-main container"><div><a class="brand footer-brand" href="#top"><img class="brand-logo" src="assets/images/logo.jpg" alt="لوگو جهان رایانه" /><span>جهان رایانه</span></a><p>فروشگاه تخصصی تجهیزات کامپیوتر و دیجیتال<br>سیرجان، چهارراه انصار، ابتدای خیابان نصیری جنوبی، شرکت جهان رایانه<br><a class="footer-phone" href="tel:03442260148">☎ ۰۳۴-۴۲۲۶۰۱۴۸</a></p><div class="social-links"><a href="https://www.instagram.com/jahanrayanehco/" title="اینستاگرام">اینستاگرام ↗</a><a href="https://tlgrm.me/jahanrayanehco" title="تلگرام">تلگرام ↗</a></div></div><div><h4>دسترسی سریع</h4><a href="#products">همه محصولات</a><a href="#offers">پیشنهادهای ویژه</a><a href="#blog">مجله جهان رایانه</a></div><div><h4>راهنمای خرید</h4><a href="#services">شیوه ارسال</a><a href="#services">ضمانت بازگشت</a><a href="mailto:hello@jahanrayaneh.ir">تماس با ما</a></div><div><h4>عضویت در خبرنامه</h4><p>از تخفیف‌ها و محصولات جدید باخبر شوید.</p><div class="newsletter"><input type="email" placeholder="ایمیل شما" /><button>←</button></div></div></div><div class="footer-bottom container"><span>© ۱۴۰۵ جهان رایانه · همه حقوق محفوظ است.</span><span>ساخته شده برای آینده <b>✦</b></span></div></footer>
   <div class="toast" id="toast">محصول به سبد خرید اضافه شد ✓</div>
+  <!-- Auth modal -->
+  <div class="auth-modal" id="authModal" role="dialog" aria-modal="true">
+    <div class="auth-card">
+      <button class="lb-close" id="authClose" aria-label="بستن">✕</button>
+      <div id="authLoggedOut">
+        <div class="auth-tabs">
+          <button data-mode="login" class="active">ورود</button>
+          <button data-mode="register">ثبت‌نام</button>
+        </div>
+        <form id="loginForm" class="auth-form">
+          <input id="loginId" placeholder="شماره موبایل یا ایمیل" required />
+          <input id="loginPass" type="password" placeholder="رمز عبور" required />
+          <button class="primary-btn" type="submit">ورود به حساب <span>←</span></button>
+        </form>
+        <form id="registerForm" class="auth-form hidden">
+          <input id="regName" placeholder="نام و نام خانوادگی" required />
+          <input id="regPhone" placeholder="شماره موبایل" required />
+          <input id="regEmail" placeholder="ایمیل (اختیاری)" />
+          <input id="regPass" type="password" placeholder="رمز عبور (حداقل ۶ کاراکتر)" required />
+          <button class="primary-btn" type="submit">ایجاد حساب <span>←</span></button>
+        </form>
+      </div>
+      <div id="authLoggedIn" class="hidden">
+        <h3 id="accountName" class="account-name"></h3>
+        <p id="accountPhone" class="account-phone"></p>
+        <button class="primary-btn" id="logoutBtn" type="button">خروج از حساب</button>
+      </div>
+    </div>
+  </div>
+  <!-- Basket modal -->
+  <div class="auth-modal" id="basketModal" role="dialog" aria-modal="true">
+    <div class="auth-card basket-card">
+      <button class="lb-close" id="basketClose" aria-label="بستن">✕</button>
+      <h3 class="basket-title">🛒 سبد خرید شما</h3>
+      <div id="basketItems"></div>
+      <button class="primary-btn" id="checkoutBtn" type="button" style="width:100%;justify-content:center">ثبت درخواست خرید (پرداخت حضوری)</button>
+    </div>
+  </div>
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
     <div class="lb-card">
       <button class="lb-close" aria-label="بستن">✕</button>

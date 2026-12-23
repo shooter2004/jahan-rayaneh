@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto = require('crypto');
 const { Pool } = require('pg');
 
 const app = express();
@@ -20,26 +21,158 @@ const requireAdmin = (req, res, next) => {
   next();
 };
 
+// ---------- password hashing (scrypt, no extra deps) ----------
+const hashPassword = (password, salt = crypto.randomBytes(16).toString('hex')) =>
+  salt + ':' + crypto.scryptSync(password, salt, 64).toString('hex');
+const verifyPassword = (password, stored) => {
+  const [salt, hash] = stored.split(':');
+  const test = crypto.scryptSync(password, salt, 64).toString('hex');
+  return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(test, 'hex'));
+};
+
+// ---------- auth middleware ----------
+async function requireAuth(req, res, next) {
+  const token = (req.headers.authorization || '').replace('Bearer ', '');
+  if (!token) return res.status(401).json({ error: 'not logged in' });
+  const { rows } = await pool.query(
+    `SELECT u.id, u.full_name, u.phone, u.email FROM sessions s
+     JOIN users u ON u.id = s.user_id WHERE s.token = $1`, [token]);
+  if (!rows[0]) return res.status(401).json({ error: 'session expired' });
+  req.user = rows[0];
+  req.token = token;
+  next();
+}
+
+const createSession = async (userId) => {
+  const token = crypto.randomBytes(32).toString('hex');
+  await pool.query('INSERT INTO sessions (token, user_id) VALUES ($1,$2)', [token, userId]);
+  return token;
+};
+const publicUser = (u) => ({ id: u.id, full_name: u.full_name, phone: u.phone, email: u.email });
+
+// ---------- health ----------
 app.get('/api/health', async (_req, res) => {
+  try { await pool.query('SELECT 1'); res.json({ status: 'ok', db: 'up' }); }
+  catch (_e) { res.status(500).json({ status: 'degraded', db: 'down' }); }
+});
+
+// ---------- auth ----------
+app.post('/api/auth/register', async (req, res) => {
+  const { full_name, phone, email, password } = req.body || {};
+  if (!full_name || !phone || !password) return res.status(400).json({ error: 'full_name, phone and password are required' });
+  if (password.length < 6) return res.status(400).json({ error: 'password must be at least 6 characters' });
   try {
-    await pool.query('SELECT 1');
-    res.json({ status: 'ok', db: 'up' });
+    const { rows } = await pool.query(
+      `INSERT INTO users (full_name, phone, email, password_hash) VALUES ($1,$2,$3,$4)
+       RETURNING id, full_name, phone, email`,
+      [full_name.trim(), phone.trim(), email ? email.trim() : null, hashPassword(password)]);
+    const token = await createSession(rows[0].id);
+    res.status(201).json({ token, user: publicUser(rows[0]) });
   } catch (e) {
-    res.status(500).json({ status: 'ok', db: 'down' });
+    if (e.code === '23505') {
+      return res.status(409).json({ error: e.constraint && e.constraint.includes('email') ? 'email already registered' : 'phone already registered' });
+    }
+    res.status(500).json({ error: 'failed to register' });
   }
 });
 
-// --- Public catalog ---
+app.post('/api/auth/login', async (req, res) => {
+  const { phone, email, password } = req.body || {};
+  const identifier = phone || email;
+  if (!identifier || !password) return res.status(400).json({ error: 'phone/email and password are required' });
+  const { rows } = await pool.query(
+    'SELECT * FROM users WHERE phone = $1 OR email = $1', [identifier.trim()]);
+  if (!rows[0] || !verifyPassword(password, rows[0].password_hash)) {
+    return res.status(401).json({ error: 'wrong credentials' });
+  }
+  const token = await createSession(rows[0].id);
+  res.json({ token, user: publicUser(rows[0]) });
+});
+
+app.post('/api/auth/logout', requireAuth, async (req, res) => {
+  await pool.query('DELETE FROM sessions WHERE token = $1', [req.token]);
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', requireAuth, (req, res) => res.json(req.user));
+
+// ---------- basket ----------
+app.get('/api/basket', requireAuth, async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT b.product_id, b.quantity, p.name, p.image, p.short_desc, p.brand
+     FROM basket_items b JOIN products p ON p.id = b.product_id
+     WHERE b.user_id = $1 ORDER BY b.product_id`, [req.user.id]);
+  res.json(rows);
+});
+
+app.post('/api/basket/items', requireAuth, async (req, res) => {
+  const productId = Number(req.body?.product_id);
+  const quantity = Math.max(1, Number(req.body?.quantity) || 1);
+  if (!productId) return res.status(400).json({ error: 'product_id is required' });
+  const { rows } = await pool.query(
+    `INSERT INTO basket_items (user_id, product_id, quantity) VALUES ($1,$2,$3)
+     ON CONFLICT (user_id, product_id) DO UPDATE SET quantity = basket_items.quantity + $3
+     RETURNING *`, [req.user.id, productId, quantity]);
+  res.status(201).json(rows[0]);
+});
+
+app.patch('/api/basket/items/:productId', requireAuth, async (req, res) => {
+  const quantity = Number(req.body?.quantity);
+  if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) {
+    return res.status(400).json({ error: 'invalid quantity' });
+  }
+  if (quantity === 0) {
+    await pool.query('DELETE FROM basket_items WHERE user_id = $1 AND product_id = $2', [req.user.id, req.params.productId]);
+    return res.json({ ok: true, removed: true });
+  }
+  const { rows } = await pool.query(
+    `UPDATE basket_items SET quantity = $1 WHERE user_id = $2 AND product_id = $3 RETURNING *`,
+    [quantity, req.user.id, req.params.productId]);
+  if (!rows[0]) return res.status(404).json({ error: 'not in basket' });
+  res.json(rows[0]);
+});
+
+app.delete('/api/basket/items/:productId', requireAuth, async (req, res) => {
+  await pool.query('DELETE FROM basket_items WHERE user_id = $1 AND product_id = $2', [req.user.id, req.params.productId]);
+  res.json({ ok: true });
+});
+
+app.post('/api/basket/checkout', requireAuth, async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const basket = await client.query(
+      `SELECT b.product_id, b.quantity, p.name FROM basket_items b
+       JOIN products p ON p.id = b.product_id WHERE b.user_id = $1 FOR UPDATE`, [req.user.id]);
+    if (!basket.rows.length) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'basket is empty' }); }
+    const order = await client.query(
+      'INSERT INTO orders (user_id, customer_name, phone, note) VALUES ($1,$2,$3,$4) RETURNING id, created_at',
+      [req.user.id, req.user.full_name, req.user.phone, req.body?.note || null]);
+    for (const it of basket.rows) {
+      await client.query(
+        'INSERT INTO order_items (order_id, product_id, product_name, quantity) VALUES ($1,$2,$3,$4)',
+        [order.rows[0].id, it.product_id, it.name, it.quantity]);
+    }
+    await client.query('DELETE FROM basket_items WHERE user_id = $1', [req.user.id]);
+    await client.query('COMMIT');
+    res.status(201).json({ order_id: order.rows[0].id, items: basket.rows.length, created_at: order.rows[0].created_at });
+  } catch (_e) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: 'checkout failed' });
+  } finally {
+    client.release();
+  }
+});
+
+// ---------- public catalog ----------
 app.get('/api/categories', async (_req, res) => {
   const { rows } = await pool.query('SELECT slug, label FROM categories ORDER BY id');
   res.json(rows);
 });
-
 app.get('/api/brands', async (_req, res) => {
   const { rows } = await pool.query('SELECT name FROM brands ORDER BY id');
   res.json(rows.map(r => r.name));
 });
-
 app.get('/api/products', async (req, res) => {
   const { category, brand, search } = req.query;
   const conds = ['p.is_active = TRUE'];
@@ -52,43 +185,13 @@ app.get('/api/products', async (req, res) => {
      FROM products p WHERE ${conds.join(' AND ')} ORDER BY p.id DESC`, params);
   res.json(rows);
 });
-
 app.get('/api/products/:id', async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM products WHERE id = $1 AND is_active = TRUE', [req.params.id]);
   if (!rows[0]) return res.status(404).json({ error: 'not found' });
   res.json(rows[0]);
 });
 
-// --- Orders (frontend cart -> request a quote) ---
-app.post('/api/orders', async (req, res) => {
-  const { customer_name, phone, note, items } = req.body || {};
-  if (!customer_name || !phone || !Array.isArray(items) || items.length === 0) {
-    return res.status(400).json({ error: 'customer_name, phone and items are required' });
-  }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    const orderRes = await client.query(
-      'INSERT INTO orders (customer_name, phone, note) VALUES ($1,$2,$3) RETURNING id, created_at',
-      [customer_name, phone, note || null]);
-    const orderId = orderRes.rows[0].id;
-    for (const it of items) {
-      if (!it || !it.product_name) continue;
-      await client.query(
-        'INSERT INTO order_items (order_id, product_id, product_name, quantity) VALUES ($1,$2,$3,$4)',
-        [orderId, it.product_id || null, it.product_name, Math.max(1, Number(it.quantity) || 1)]);
-    }
-    await client.query('COMMIT');
-    res.status(201).json({ id: orderId, created_at: orderRes.rows[0].created_at });
-  } catch (e) {
-    await client.query('ROLLBACK');
-    res.status(500).json({ error: 'failed to save order' });
-  } finally {
-    client.release();
-  }
-});
-
-// --- Contact / newsletter messages ---
+// ---------- guest contact (also stored for logged-in users) ----------
 app.post('/api/messages', async (req, res) => {
   const { name, contact, body } = req.body || {};
   if (!contact) return res.status(400).json({ error: 'contact is required' });
@@ -98,17 +201,17 @@ app.post('/api/messages', async (req, res) => {
   res.status(201).json({ id: rows[0].id });
 });
 
-// --- Admin ---
+// ---------- admin ----------
 app.get('/api/admin/orders', requireAdmin, async (_req, res) => {
   const { rows } = await pool.query(`
-    SELECT o.id, o.customer_name, o.phone, o.note, o.status, o.created_at,
+    SELECT o.id, o.customer_name, o.phone, o.note, o.status, o.created_at, u.full_name AS account_name,
            COALESCE(json_agg(json_build_object('product', oi.product_name, 'qty', oi.quantity))
                     FILTER (WHERE oi.id IS NOT NULL), '[]') AS items
     FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id
-    GROUP BY o.id ORDER BY o.id DESC`);
+    LEFT JOIN users u ON u.id = o.user_id
+    GROUP BY o.id, u.full_name ORDER BY o.id DESC`);
   res.json(rows);
 });
-
 app.patch('/api/admin/orders/:id', requireAdmin, async (req, res) => {
   const allowed = ['new', 'contacted', 'done', 'canceled'];
   if (!allowed.includes(req.body?.status)) return res.status(400).json({ error: 'bad status' });
@@ -117,13 +220,15 @@ app.patch('/api/admin/orders/:id', requireAdmin, async (req, res) => {
   if (!rows[0]) return res.status(404).json({ error: 'not found' });
   res.json(rows[0]);
 });
-
 app.get('/api/admin/messages', requireAdmin, async (_req, res) => {
   const { rows } = await pool.query('SELECT * FROM messages ORDER BY id DESC');
   res.json(rows);
 });
-
-// --- Admin product management ---
+app.get('/api/admin/users', requireAdmin, async (_req, res) => {
+  const { rows } = await pool.query(
+    'SELECT id, full_name, phone, email, created_at FROM users ORDER BY id DESC');
+  res.json(rows);
+});
 app.post('/api/admin/products', requireAdmin, async (req, res) => {
   const { name, category_slug, brand, tag, image, short_desc, specs } = req.body || {};
   if (!name || !category_slug || !image || !short_desc) {
@@ -136,7 +241,6 @@ app.post('/api/admin/products', requireAdmin, async (req, res) => {
      JSON.stringify(Array.isArray(specs) ? specs : [])]);
   res.status(201).json(rows[0]);
 });
-
 app.put('/api/admin/products/:id', requireAdmin, async (req, res) => {
   const fields = ['name', 'category_slug', 'brand', 'tag', 'image', 'short_desc', 'specs', 'is_active'];
   const sets = [], params = [];
@@ -151,7 +255,6 @@ app.put('/api/admin/products/:id', requireAdmin, async (req, res) => {
   if (!rows[0]) return res.status(404).json({ error: 'not found' });
   res.json(rows[0]);
 });
-
 app.delete('/api/admin/products/:id', requireAdmin, async (req, res) => {
   const { rows } = await pool.query('UPDATE products SET is_active = FALSE WHERE id = $1 RETURNING id', [req.params.id]);
   if (!rows[0]) return res.status(404).json({ error: 'not found' });

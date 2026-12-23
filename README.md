@@ -1,44 +1,59 @@
 ﻿# جهان رایانه
 
-فروشگاه استاتیک تجهیزات دیجیتال با تم بنفش-صورتی و چیدمان راست‌به‌چپ.
+فروشگاه آنلاین تجهیزات دیجیتال — بک‌اند Node.js، پایگاه‌داده PostgreSQL و فرانت‌اند استاتیک، همه با Docker Compose.
+
+## ساختار پروژه
+
+```
+Default Project/
+├── frontend/          ← رابط کاربری (HTML/CSS/JS) + Dockerfile آن (nginx)
+│   ├── index.html     ← سایت اصلی
+│   ├── admin.html     ← پنل مدیریت
+│   ├── assets/        ← css, js, عکس محصولات (روی دیسک)
+│   ├── Dockerfile
+│   └── nginx.conf
+├── backend/           ← REST API (Node.js/Express) + Dockerfile آن
+│   ├── server.js
+│   ├── package.json
+│   └── Dockerfile
+├── database/          ← اسکیمای PostgreSQL + داده اولیه
+│   └── init.sql
+└── docker-compose.yml ← سه کانتینر: web + api + db
+```
 
 ## اجرا
-
-فایل `index.html` را مستقیماً در مرورگر باز کنید. برای توسعه محلی نیز می‌توانید هر static server دلخواه را اجرا کنید.
-
-## اجرای کامل با Docker (frontend + backend + database)
 
 ```bash
 docker compose up --build
 ```
 
-سپس سایت روی http://localhost:8080 در دسترس است.
+- سایت: **http://localhost:8080**
+- پنل مدیریت: **http://localhost:8080/admin.html** (کلید: `jahan-admin-key`)
+- داده‌ها در volume پایدار `db-data` ذخیره می‌شوند
 
-- **frontend:** nginx (پورت 8080)
-- **backend:** Node.js/Express روی مسیر `/api/`
-- **database:** PostgreSQL 16 با داده اولیه محصولات
+## امکانات
 
-### API ها
+- مشاهده محصولات از دیتابیس (دسته‌بندی، برند، جست‌وجو)
+- ثبت‌نام / ورود کاربران (موبایل + رمز، هش scrypt، سشن توکنی)
+- سبد خرید ماندگار در دیتابیس + ثبت درخواست خرید (پرداخت حضوری)
+- پنل مدیریت: سفارش‌ها، پیام‌ها، کاربران، محصولات
+
+## API
 
 | متد | مسیر | توضیح |
 |---|---|---|
-| GET | `/api/products` | لیست محصولات (فیلتر `?category=laptop&brand=HP&search=...`) |
-| GET | `/api/products/:id` | جزئیات یک محصول |
-| GET | `/api/categories` | دسته‌بندی‌ها |
-| GET | `/api/brands` | برندها |
-| POST | `/api/orders` | ثبت درخواست خرید (سبد خرید) |
+| GET | `/api/products` | محصولات (`?category=laptop&brand=HP&search=...`) |
+| GET | `/api/categories` · `/api/brands` | دسته‌ها و برندها |
+| POST | `/api/auth/register` | ثبت‌نام |
+| POST | `/api/auth/login` | ورود |
+| GET | `/api/auth/me` | کاربر جاری (هدر `Authorization: Bearer`) |
+| GET/POST | `/api/basket` | سبد کاربر |
+| POST | `/api/basket/items` | افزودن کالا |
+| PATCH/DELETE | `/api/basket/items/:pid` | تغییر تعداد / حذف |
+| POST | `/api/basket/checkout` | ثبت سفارش و خالی کردن سبد |
 | POST | `/api/messages` | تماس / خبرنامه |
-| GET | `/api/admin/orders` | سفارش‌ها (هدر `x-admin-key`) |
-| GET | `/api/admin/messages` | پیام‌ها |
-| POST/PUT/DELETE | `/api/admin/products` | مدیریت محصولات |
+| GET | `/api/admin/*` | مدیریت (هدر `x-admin-key`) |
 
-کلید ادمین پیش‌فرض: `jahan-admin-key` (در `docker-compose.yml` قابل تغییر است)
+## نکات امنیتی
 
-## شخصی‌سازی
-
-- نام کسب‌وکار و متن‌ها: `index.html`
-- رنگ‌ها و چیدمان: `assets/css/styles.css`
-- محصولات و تعاملات: `assets/js/script.js`
-- تصاویر محصولات: `assets/images/`
-- صفحات مجله: `blog/`
-
+کلید ادمین (`jahan-admin-key`) و رمز دیتابیس (`jahan_secret`) مقادیر پیش‌فرض توسعه هستند و پیش از انتشار عمومی باید تغییر کنند.

@@ -1,4 +1,5 @@
 -- Jahan Rayaneh shop database
+-- ============ Catalog ============
 CREATE TABLE IF NOT EXISTS categories (
   id SERIAL PRIMARY KEY,
   slug TEXT UNIQUE NOT NULL,      -- all | laptop | accessory | office
@@ -16,16 +17,42 @@ CREATE TABLE IF NOT EXISTS products (
   category_slug TEXT NOT NULL REFERENCES categories(slug),
   brand TEXT REFERENCES brands(name),
   tag TEXT,
-  image TEXT NOT NULL,
+  image TEXT NOT NULL,             -- path under the frontend assets folder (on disk)
   short_desc TEXT NOT NULL,
   specs JSONB NOT NULL DEFAULT '[]',
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- ============ User accounts ============
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  phone TEXT UNIQUE NOT NULL,
+  email TEXT UNIQUE,
+  password_hash TEXT NOT NULL,     -- scrypt: salt:hash
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,          -- random 64-hex token
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============ Shopping basket ============
+CREATE TABLE IF NOT EXISTS basket_items (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+  PRIMARY KEY (user_id, product_id)
+);
+
+-- ============ Orders (placed from the basket, no online payment yet) ============
 CREATE TABLE IF NOT EXISTS orders (
   id SERIAL PRIMARY KEY,
-  customer_name TEXT NOT NULL,
+  user_id INTEGER REFERENCES users(id),
+  customer_name TEXT NOT NULL,     -- snapshot at checkout time
   phone TEXT NOT NULL,
   note TEXT,
   status TEXT NOT NULL DEFAULT 'new',   -- new | contacted | done | canceled
@@ -40,14 +67,17 @@ CREATE TABLE IF NOT EXISTS order_items (
   quantity INTEGER NOT NULL DEFAULT 1
 );
 
+-- ============ Contact / newsletter ============
 CREATE TABLE IF NOT EXISTS messages (
   id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id),
   name TEXT,
-  contact TEXT NOT NULL,          -- email or phone
+  contact TEXT NOT NULL,
   body TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- ============ Seed data ============
 INSERT INTO categories (slug, label) VALUES
   ('all', 'همه محصولات'),
   ('laptop', 'لپ‌تاپ'),

@@ -71,12 +71,14 @@
         <button class="tab active" data-tab="orders">سفارش‌ها</button>
         <button class="tab" data-tab="messages">پیام‌ها</button>
         <button class="tab" data-tab="products">محصولات</button>
+        <button class="tab" data-tab="users">کاربران</button>
         <button class="tab" data-tab="add">افزودن محصول</button>
       </div>
 
       <section id="tab-orders"></section>
       <section id="tab-messages" class="hidden"></section>
       <section id="tab-products" class="hidden"></section>
+      <section id="tab-users" class="hidden"></section>
 
       <section id="tab-add" class="hidden">
         <div class="card">
@@ -127,7 +129,7 @@
 
     document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
       document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
-      ['orders','messages','products','add'].forEach(id=>$('#tab-'+id).classList.toggle('hidden',t.dataset.tab!==id));
+      ['orders','messages','products','users','add'].forEach(id=>$('#tab-'+id).classList.toggle('hidden',t.dataset.tab!==id));
     }));
 
     const fa=n=>new Date(n).toLocaleDateString('fa-IR');
@@ -167,6 +169,15 @@
         }));
       }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت محصولات</div>'}
     }
+    async function loadUsers(){
+      const box=$('#tab-users');
+      try{
+        const rows=await api('/api/admin/users');
+        box.innerHTML=rows.length?'<div class="card"><table><tr><th>#</th><th>نام</th><th>موبایل</th><th>ایمیل</th><th>تاریخ عضویت</th></tr>'+
+          rows.map(u=>`<tr><td>${u.id}</td><td>${u.full_name}</td><td>${u.phone}</td><td>${u.email||'—'}</td><td class="meta">${fa(u.created_at)}</td></tr>`).join('')+'</table></div>'
+        :'<div class="card empty">هنوز کاربری ثبت‌نام نکرده است</div>';
+      }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت کاربران</div>'}
+    }
     $('#addProductBtn').addEventListener('click',async()=>{
       const specs=$('#p-specs').value.split('\n').map(s=>s.trim()).filter(Boolean);
       try{
@@ -181,7 +192,7 @@
       }catch(e){toast('خطا در ثبت محصول — فیلدهای لازم را کامل کنید')}
     });
 
-    function boot(){loadOrders();loadMessages();loadProducts()}
+    function boot(){loadOrders();loadMessages();loadProducts();loadUsers()}
     if(KEY){tryLogin(KEY)}
   </script>
 </body>
