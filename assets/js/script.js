@@ -1,8 +1,8 @@
 ﻿const products=[
  {name:'لپ‌تاپ گیمینگ HP Victus 15',tag:'٪۸ تخفیف',image:'assets/images/product-1.jpg',config:['پردازنده: Intel Core i5-13420H','رم: ۱۶ گیگابایت DDR4','حافظه: ۵۱۲ گیگابایت SSD','نمایشگر: ۱۵.۶ اینچ Full HD 144Hz','گرافیک: NVIDIA RTX 3050 6GB']},
- {name:'مانیتور گیمینگ UltraView 27',tag:'پرفروش',image:'assets/images/product-2.jpg',config:['اندازه: ۲۷ اینچ نامدار','رزولوشن: QHD 2560×1440','نرخ نوسازی: ۱۶۵ هرتز','زمان پاسخ: ۱ میلی‌ثانیه','پنل: IPS با پوشش رنگی ۹۹٪ sRGB']},
- {name:'کیبورد مکانیکال Nova RGB',tag:'جدید',image:'assets/images/product-3.jpg',config:['سوییچ: مکانیکال آبی','نورپردازی: RGB قابل شخصی‌سازی','اتصال: سیمی USB-C','کی‌کپ: دومالاستیک قابل تعویض','ساخت: بدنه آلومینیومی']},
- {name:'ست گیمینگ و تجهیزات جانبی',tag:'٪۱۵ تخفیف',image:'assets/images/product-4.jpg',config:['شامل: کیبورد، ماوس و هدفون','حسگر ماوس: ۱۲۸۰۰ DPI','نورپردازی: RGB هماهنگ','اتصال: سیمی و بی‌سیم','گارانتی: ۱۲ ماه جهان رایانه']}
+ {name:'لپ‌تاپ گیمینگ Lenovo LOQ 15IRH8',tag:'پرفروش',image:'assets/images/product-2.jpg',config:['پردازنده: Intel Core i7-13620H','رم: ۱۶ گیگابایت DDR5','حافظه: ۵۱۲ گیگابایت SSD','نمایشگر: ۱۵.۶ اینچ 144Hz','گرافیک: NVIDIA RTX 4050 6GB']},
+ {name:'لپ‌تاپ طراحی ASUS Creator Q Q530VJ',tag:'مخصوص طراحی و رندر',image:'assets/images/product-3.jpg',config:['پردازنده: Intel Core i7-13620H','رم: ۱۶ گیگابایت DDR5','حافظه: ۵۱۲ گیگابایت SSD','نمایشگر: ۱۵.۶ اینچ OLED از ۱۹۲۰×۱۰۸۰','گرافیک: NVIDIA RTX 3050 6GB']},
+ {name:'سیستم گیمینگ آماده TUF Gaming',tag:'قابل سفارشی‌سازی',image:'assets/images/product-4.jpg',config:['کیس گیمینگ TUF Gaming','نورپردازی RGB','همراه با مانیتور','قطعات متناسب با بودجه شما','برای مشخصات دقیق و قیمت تماس بگیرید']}
 ];
 const fa=n=>n.toLocaleString('fa-IR');
 const grid=document.querySelector('#productGrid');
