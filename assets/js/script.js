@@ -39,16 +39,24 @@ function bindCards(){
 }
 filterBar.addEventListener('click',e=>{
   const chip=e.target.closest('.filter-chip');if(!chip)return;
-  activeCat=chip.dataset.cat;activeBrand=null;
-  filterBar.querySelectorAll('.filter-chip').forEach(c=>c.classList.toggle('active',c===chip));
-  brandBar.style.display=activeCat==='laptop'?'flex':'none';
-  renderProducts();
+  setFilter(chip.dataset.cat,null);
 });
 brandBar.addEventListener('click',e=>{
   const chip=e.target.closest('.brand-chip');if(!chip)return;
-  activeBrand=activeBrand===chip.dataset.brand?null:chip.dataset.brand;
+  setFilter('laptop',activeBrand===chip.dataset.brand?null:chip.dataset.brand);
+});
+function setFilter(cat,brand){
+  activeCat=cat;activeBrand=brand;
+  filterBar.querySelectorAll('.filter-chip').forEach(c=>c.classList.toggle('active',c.dataset.cat===activeCat));
+  brandBar.style.display=activeCat==='laptop'?'flex':'none';
   brandBar.querySelectorAll('.brand-chip').forEach(c=>c.classList.toggle('active',c.dataset.brand===activeBrand));
   renderProducts();
+}
+document.querySelector('#categoryMenu').addEventListener('click',e=>{
+  const item=e.target.closest('[data-cat]');if(!item)return;
+  setFilter(item.dataset.cat,item.dataset.brand||null);
+  document.querySelector('#categoryMenu').classList.remove('active');
+  document.querySelector('#offers').scrollIntoView({behavior:'smooth'});
 });
 renderProducts();
 
