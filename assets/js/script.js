@@ -1,12 +1,12 @@
 ﻿const products=[
- {name:'لپ‌تاپ ASUS Vivobook 15',price:'۵۸,۹۰۰,۰۰۰',old:'۶۴,۰۰۰,۰۰۰',tag:'٪۸ تخفیف',image:'assets/images/product-1.jpg'},
- {name:'مانیتور گیمینگ UltraView 27',price:'۲۱,۴۰۰,۰۰۰',old:'۲۴,۰۰۰,۰۰۰',tag:'پرفروش',image:'assets/images/product-2.jpg'},
- {name:'کیبورد مکانیکال Nova RGB',price:'۴,۸۵۰,۰۰۰',old:'',tag:'جدید',image:'assets/images/product-3.jpg'},
- {name:'ست گیمینگ و تجهیزات جانبی',price:'۳,۲۹۰,۰۰۰',old:'۳,۹۰۰,۰۰۰',tag:'٪۱۵ تخفیف',image:'assets/images/product-4.jpg'}
+ {name:'لپ‌تاپ ASUS Vivobook 15',tag:'٪۸ تخفیف',image:'assets/images/product-1.jpg'},
+ {name:'مانیتور گیمینگ UltraView 27',tag:'پرفروش',image:'assets/images/product-2.jpg'},
+ {name:'کیبورد مکانیکال Nova RGB',tag:'جدید',image:'assets/images/product-3.jpg'},
+ {name:'ست گیمینگ و تجهیزات جانبی',tag:'٪۱۵ تخفیف',image:'assets/images/product-4.jpg'}
 ];
 const fa=n=>n.toLocaleString('fa-IR');
 const grid=document.querySelector('#productGrid');
-grid.innerHTML=products.map((p,i)=>`<article class="product-card"><span class="badge">${p.tag}</span><div class="product-image"><img src="${p.image}" alt="${p.name}" loading="lazy"></div><h3>${p.name}</h3><div class="product-meta"><div>${p.old?`<small style="text-decoration:line-through;display:block">${p.old}</small>`:''}<span class="price">${p.price} <small>تومان</small></span></div><button class="add-btn" data-name="${p.name}" aria-label="افزودن ${p.name}">+</button></div></article>`).join('');
+grid.innerHTML=products.map((p,i)=>`<article class="product-card"><span class="badge">${p.tag}</span><div class="product-image"><img src="${p.image}" alt="${p.name}" loading="lazy"></div><h3>${p.name}</h3><div class="product-meta"><div><small class="price-note">برای استعلام قیمت تماس بگیرید</small></div><button class="add-btn" data-name="${p.name}" aria-label="افزودن ${p.name}">+</button></div></article>`).join('');
 let count=0;const toast=document.querySelector('#toast');
 document.querySelectorAll('.add-btn').forEach(btn=>btn.addEventListener('click',()=>{count++;document.querySelector('#cartCount').textContent=fa(count);toast.textContent=`${btn.dataset.name} به سبد خرید اضافه شد ✓`;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200)}));
 document.querySelector('#categoryToggle').addEventListener('click',()=>document.querySelector('#categoryMenu').classList.toggle('active'));
