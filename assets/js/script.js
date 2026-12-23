@@ -1,8 +1,8 @@
 ﻿const products=[
- {name:'لپ‌تاپ ASUS Vivobook 15',price:'۵۸,۹۰۰,۰۰۰',old:'۶۴,۰۰۰,۰۰۰',tag:'٪۸ تخفیف',image:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600'},
- {name:'مانیتور گیمینگ UltraView 27',price:'۲۱,۴۰۰,۰۰۰',old:'۲۴,۰۰۰,۰۰۰',tag:'پرفروش',image:'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600'},
- {name:'کیبورد مکانیکال Nova RGB',price:'۴,۸۵۰,۰۰۰',old:'',tag:'جدید',image:'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600'},
- {name:'هدفون بی‌سیم Pulse Pro',price:'۳,۲۹۰,۰۰۰',old:'۳,۹۰۰,۰۰۰',tag:'٪۱۵ تخفیف',image:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600'}
+ {name:'لپ‌تاپ ASUS Vivobook 15',price:'۵۸,۹۰۰,۰۰۰',old:'۶۴,۰۰۰,۰۰۰',tag:'٪۸ تخفیف',image:'assets/images/product-1.jpg'},
+ {name:'مانیتور گیمینگ UltraView 27',price:'۲۱,۴۰۰,۰۰۰',old:'۲۴,۰۰۰,۰۰۰',tag:'پرفروش',image:'assets/images/product-2.jpg'},
+ {name:'کیبورد مکانیکال Nova RGB',price:'۴,۸۵۰,۰۰۰',old:'',tag:'جدید',image:'assets/images/product-3.jpg'},
+ {name:'ست گیمینگ و تجهیزات جانبی',price:'۳,۲۹۰,۰۰۰',old:'۳,۹۰۰,۰۰۰',tag:'٪۱۵ تخفیف',image:'assets/images/product-4.jpg'}
 ];
 const fa=n=>n.toLocaleString('fa-IR');
 const grid=document.querySelector('#productGrid');
