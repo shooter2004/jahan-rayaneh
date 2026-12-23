@@ -1,0 +1,57 @@
+﻿<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="فروشگاه آنلاین تجهیزات دیجیتال و کامپیوتر" />
+  <title>جهان رایانه | فروشگاه تجهیزات دیجیتال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="announcement">ارسال رایگان برای سفارش‌های بالای ۵ میلیون تومان <span>✦</span> پشتیبانی تخصصی قبل از خرید</div>
+  <header class="site-header">
+    <div class="header-top container">
+      <a class="brand" href="#top" aria-label="جهان رایانه"><span class="brand-mark">✦</span><span>جهان رایانه</span></a>
+      <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجوی محصول، برند یا دسته‌بندی..." /></div>
+      <div class="header-actions">
+        <button class="icon-action" id="accountBtn"><span>♙</span><small>ورود / ثبت‌نام</small></button>
+        <button class="icon-action cart-action" id="cartBtn"><span>🛒<b id="cartCount">۰</b></span><small>سبد خرید</small></button>
+      </div>
+    </div>
+    <nav class="main-nav container">
+      <button class="category-button" id="categoryToggle">☰ <strong>دسته‌بندی کالاها</strong></button>
+      <div class="nav-links"><a href="#products">محصولات</a><a href="#offers">پیشنهاد ویژه</a><a href="#services">خدمات ما</a><a href="#blog">مجله جهان رایانه</a></div>
+      <a class="support-link" href="tel:02191007374">☎ ۰۲۱-۹۱۰۰۷۳۷۴</a>
+    </nav>
+    <div class="category-menu container" id="categoryMenu">
+      <a href="#products">لپ‌تاپ و تبلت <span>‹</span></a><a href="#products">قطعات کامپیوتر <span>‹</span></a><a href="#products">لوازم جانبی <span>‹</span></a><a href="#products">مانیتور و نمایشگر <span>‹</span></a><a href="#products">تجهیزات گیمینگ <span>‹</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero-copy"><div class="eyebrow">انتخاب هوشمند، تجربه بهتر</div><h1>تکنولوژی که<br><em>با شما رشد می‌کند.</em></h1><p>جدیدترین تجهیزات دیجیتال را با مشاوره تخصصی، ضمانت اصالت و ارسال سریع تجربه کنید.</p><div class="hero-cta"><a class="primary-btn" href="#products">مشاهده محصولات <span>←</span></a><a class="text-btn" href="#services">چرا جهان رایانه؟</a></div><div class="hero-note"><span>✓</span> ضمانت اصالت کالا <span>✓</span> ۷ روز ضمانت بازگشت</div></div>
+      <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="product-stage"><div class="laptop-screen"><div class="screen-glow"></div><span>JAHAN<br><b>RAYANEH</b></span></div><div class="laptop-base"></div></div><div class="floating-tag tag-one">NEW<br><b>2026</b></div><div class="floating-tag tag-two">تا ۲۰٪<br><b>تخفیف</b></div></div>
+    </section>
+
+    <section class="trust-strip container" id="services"><div><span>◈</span><b>ضمانت اصالت</b><small>خرید مطمئن و شفاف</small></div><div><span>↯</span><b>ارسال سریع</b><small>به سراسر کشور</small></div><div><span>♡</span><b>مشاوره رایگان</b><small>قبل و بعد از خرید</small></div><div><span>↺</span><b>۷ روز بازگشت</b><small>خرید بدون نگرانی</small></div></section>
+
+    <section class="section container" id="products"><div class="section-heading"><div><div class="eyebrow">دسته‌بندی‌های محبوب</div><h2>برای هر ایده، یک ابزار</h2></div><a href="#products">مشاهده همه <span>←</span></a></div><div class="category-grid"><a class="category-card card-laptop" href="#products"><div><small>تا ۳۰٪ تخفیف</small><h3>لپ‌تاپ و<br>تبلت</h3></div><span>→</span></a><a class="category-card card-parts" href="#products"><div><small>قدرت بی‌نهایت</small><h3>قطعات<br>کامپیوتر</h3></div><span>→</span></a><a class="category-card card-gaming" href="#products"><div><small>وقت بازیه!</small><h3>گیمینگ</h3></div><span>→</span></a><a class="category-card card-accessories" href="#products"><div><small>جزئیات مهم‌اند</small><h3>لوازم<br>جانبی</h3></div><span>→</span></a></div></section>
+
+    <section class="section deals" id="offers"><div class="container"><div class="section-heading"><div><div class="eyebrow">منتخب سردبیر</div><h2>پیشنهادهای امروز</h2></div><div class="deal-timer"><small>زمان باقی‌مانده</small><b>۰۴ : ۱۲ : ۳۶</b></div></div><div class="products-grid" id="productGrid"></div></div></section>
+
+    <section class="promo container"><div><div class="eyebrow">ساخت سیستم اختصاصی</div><h2>سیستمی که<br><em>برای شما ساخته شده.</em></h2><p>با کمک کارشناسان ما، بهترین ترکیب قطعات را متناسب با نیاز و بودجه‌تان انتخاب کنید.</p><a class="primary-btn" href="mailto:hello@jahanrayaneh.ir">مشاوره رایگان <span>←</span></a></div><div class="pc-art"><div class="pc-case"><i></i><i></i><i></i></div><div class="pc-glow"></div></div></section>
+
+    <section class="section container" id="blog"><div class="section-heading"><div><div class="eyebrow">مجله جهان رایانه</div><h2>قبل از خرید، بدانید</h2></div><a href="#blog">همه مقاله‌ها <span>←</span></a></div><div class="articles"><article><div class="article-image image-one"></div><small>راهنمای خرید · ۵ دقیقه مطالعه</small><h3>چطور لپ‌تاپ مناسب کار و زندگی‌مان را انتخاب کنیم؟</h3><a href="#blog">ادامه مطلب ←</a></article><article><div class="article-image image-two"></div><small>تکنولوژی · ۳ دقیقه مطالعه</small><h3>SSD یا HDD؛ کدام انتخاب بهتری برای شماست؟</h3><a href="#blog">ادامه مطلب ←</a></article><article><div class="article-image image-three"></div><small>گیمینگ · ۷ دقیقه مطالعه</small><h3>راهنمای ساخت یک سیستم گیمینگ متعادل</h3><a href="#blog">ادامه مطلب ←</a></article></div></section>
+  </main>
+
+  <footer><div class="footer-main container"><div><a class="brand footer-brand" href="#top"><span class="brand-mark">✦</span><span>جهان رایانه</span></a><p>فروشگاه تخصصی تجهیزات دیجیتال<br>برای آدم‌های کنجکاو و خلاق.</p></div><div><h4>دسترسی سریع</h4><a href="#products">همه محصولات</a><a href="#offers">پیشنهادهای ویژه</a><a href="#blog">مجله جهان رایانه</a></div><div><h4>راهنمای خرید</h4><a href="#services">شیوه ارسال</a><a href="#services">ضمانت بازگشت</a><a href="mailto:hello@jahanrayaneh.ir">تماس با ما</a></div><div><h4>عضویت در خبرنامه</h4><p>از تخفیف‌ها و محصولات جدید باخبر شوید.</p><div class="newsletter"><input type="email" placeholder="ایمیل شما" /><button>←</button></div></div></div><div class="footer-bottom container"><span>© ۱۴۰۵ جهان رایانه · همه حقوق محفوظ است.</span><span>ساخته شده برای آینده <b>✦</b></span></div></footer>
+  <div class="toast" id="toast">محصول به سبد خرید اضافه شد ✓</div>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
