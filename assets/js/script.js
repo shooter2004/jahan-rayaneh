@@ -1,12 +1,12 @@
 ﻿const products=[
- {name:'لپ‌تاپ گیمینگ HP Victus 15',tag:'٪۸ تخفیف',image:'assets/images/product-1.jpg',config:['پردازنده: Intel Core i5-13420H','رم: ۱۶ گیگابایت DDR4','حافظه: ۵۱۲ گیگابایت SSD','نمایشگر: ۱۵.۶ اینچ Full HD 144Hz','گرافیک: NVIDIA RTX 3050 6GB']},
- {name:'لپ‌تاپ گیمینگ Lenovo LOQ 15IRH8',tag:'پرفروش',image:'assets/images/product-2.jpg',config:['پردازنده: Intel Core i7-13620H','رم: ۱۶ گیگابایت DDR5','حافظه: ۵۱۲ گیگابایت SSD','نمایشگر: ۱۵.۶ اینچ 144Hz','گرافیک: NVIDIA RTX 4050 6GB']},
- {name:'لپ‌تاپ طراحی ASUS Creator Q Q530VJ',tag:'مخصوص طراحی و رندر',image:'assets/images/product-3.jpg',config:['پردازنده: Intel Core i7-13620H','رم: ۱۶ گیگابایت DDR5','حافظه: ۵۱۲ گیگابایت SSD','نمایشگر: ۱۵.۶ اینچ OLED از ۱۹۲۰×۱۰۸۰','گرافیک: NVIDIA RTX 3050 6GB']},
- {name:'سیستم گیمینگ آماده TUF Gaming',tag:'قابل سفارشی‌سازی',image:'assets/images/product-4.jpg',config:['کیس گیمینگ TUF Gaming','نورپردازی RGB','همراه با مانیتور','قطعات متناسب با بودجه شما','برای مشخصات دقیق و قیمت تماس بگیرید']}
+ {name:'لپ‌تاپ گیمینگ HP Victus 15',tag:'٪۸ تخفیف',image:'assets/images/product-1.jpg',desc:'Core i5-13420H · رم 16GB · SSD 512GB · RTX 3050 6GB',config:['پردازنده: Intel Core i5-13420H','رم: ۱۶ گیگابایت DDR4','حافظه: ۵۱۲ گیگابایت SSD','نمایشگر: ۱۵.۶ اینچ Full HD 144Hz','گرافیک: NVIDIA RTX 3050 6GB']},
+ {name:'لپ‌تاپ گیمینگ Lenovo LOQ 15IRH8',tag:'پرفروش',image:'assets/images/product-2.jpg',desc:'Core i7-13620H · رم 16GB DDR5 · SSD 512GB · RTX 4050 6GB',config:['پردازنده: Intel Core i7-13620H','رم: ۱۶ گیگابایت DDR5','حافظه: ۵۱۲ گیگابایت SSD','نمایشگر: ۱۵.۶ اینچ 144Hz','گرافیک: NVIDIA RTX 4050 6GB']},
+ {name:'لپ‌تاپ طراحی ASUS Creator Q Q530VJ',tag:'مخصوص طراحی و رندر',image:'assets/images/product-3.jpg',desc:'Core i7-13620H · رم 16GB DDR5 · SSD 512GB · RTX 3050 · OLED',config:['پردازنده: Intel Core i7-13620H','رم: ۱۶ گیگابایت DDR5','حافظه: ۵۱۲ گیگابایت SSD','نمایشگر: ۱۵.۶ اینچ OLED از ۱۹۲۰×۱۰۸۰','گرافیک: NVIDIA RTX 3050 6GB']},
+ {name:'سیستم گیمینگ آماده TUF Gaming',tag:'قابل سفارشی‌سازی',image:'assets/images/product-4.jpg',desc:'کیس گیمینگ TUF · نورپردازی RGB · همراه با مانیتور',config:['کیس گیمینگ TUF Gaming','نورپردازی RGB','همراه با مانیتور','قطعات متناسب با بودجه شما','برای مشخصات دقیق و قیمت تماس بگیرید']}
 ];
 const fa=n=>n.toLocaleString('fa-IR');
 const grid=document.querySelector('#productGrid');
-grid.innerHTML=products.map((p,i)=>`<article class="product-card"><span class="badge">${p.tag}</span><div class="product-image" data-index="${i}" title="مشاهده جزئیات و مشخصات"><img src="${p.image}" alt="${p.name}" loading="lazy"><span class="zoom-hint">🔎</span></div><h3 class="product-title" data-index="${i}">${p.name}</h3><div class="product-meta"><div><small class="price-note">برای استعلام قیمت تماس بگیرید</small></div><button class="add-btn" data-name="${p.name}" aria-label="افزودن ${p.name}">+</button></div></article>`).join('');
+grid.innerHTML=products.map((p,i)=>`<article class="product-card"><span class="badge">${p.tag}</span><div class="product-image" data-index="${i}" title="مشاهده جزئیات و مشخصات"><img src="${p.image}" alt="${p.name}" loading="lazy"><span class="zoom-hint">🔎</span></div><h3 class="product-title" data-index="${i}">${p.name}</h3><p class="product-desc">${p.desc}</p><div class="product-meta"><div><small class="price-note">برای استعلام قیمت تماس بگیرید</small></div><button class="add-btn" data-name="${p.name}" aria-label="افزودن ${p.name}">+</button></div></article>`).join('');
 
 // Lightbox: large product view with specs
 const lightbox=document.querySelector('#lightbox');
