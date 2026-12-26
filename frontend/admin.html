@@ -52,16 +52,18 @@
   <div class="login" id="loginScreen">
     <div class="login-card">
       <h2>پنل مدیریت جهان رایانه</h2>
-      <p>کلید مدیریت را وارد کنید</p>
-      <input type="password" id="keyInput" placeholder="admin key" />
+      <p>نام کاربری و رمز خود را وارد کنید</p>
+      <input id="adminUser" placeholder="نام کاربری" autocomplete="username" />
+      <input type="password" id="adminPass" placeholder="رمز عبور" autocomplete="current-password" />
       <button class="submit-btn" id="loginBtn" style="width:100%">ورود</button>
-      <p class="meta" style="margin-top:10px">کلید پیش‌فرض: jahan-admin-key</p>
+      <p class="meta" style="margin-top:10px">مدیر: admin/admin1234 — حسابدار: hesabdar/hesab1234</p>
     </div>
   </div>
 
   <div id="panel" class="hidden">
     <header>
       <span class="logo">پنل مدیریت <b>جهان رایانه</b></span>
+      <span class="badge" id="whoami" style="margin-right:10px"></span>
       <span class="spacer"></span>
       <a href="/" style="font-size:11px;color:var(--purple);text-decoration:none">مشاهده سایت ↗</a>
       <button class="logout-btn" id="logoutBtn">خروج</button>
@@ -109,22 +111,43 @@
 
   <script>
     const $=s=>document.querySelector(s);
-    let KEY=localStorage.getItem('jr_admin_key')||'';
+    let TOKEN=localStorage.getItem('jr_admin_token')||'';
+    let ROLE=localStorage.getItem('jr_admin_role')||'';
+    let USERNAME=localStorage.getItem('jr_admin_user')||'';
     function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
     async function api(path,opts={}){
-      const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','x-admin-key':KEY,...(opts.headers||{})}});
+      const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN,...(opts.headers||{})}});
       if(r.status===401){logout();throw new Error('unauthorized')}
-      if(!r.ok)throw new Error('api error');
+      if(!r.ok){const d=await r.json().catch(()=>({}));throw Object.assign(new Error(d.error||'api error'),{status:r.status})}
       return r.json();
     }
-    function logout(){localStorage.removeItem('jr_admin_key');KEY='';$('#panel').classList.add('hidden');$('#loginScreen').classList.remove('hidden')}
-    async function tryLogin(k){
-      const old=KEY;KEY=k;
-      try{await api('/api/admin/orders');localStorage.setItem('jr_admin_key',k);$('#loginScreen').classList.add('hidden');$('#panel').classList.remove('hidden');boot()}
-      catch(e){KEY=old;toast('کلید اشتباه است')}
+    function logout(){
+      if(TOKEN)fetch('/api/admin/logout',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN}}).catch(()=>{});
+      ['jr_admin_token','jr_admin_role','jr_admin_user'].forEach(k=>localStorage.removeItem(k));
+      TOKEN='';ROLE='';USERNAME='';
+      $('#panel').classList.add('hidden');$('#loginScreen').classList.remove('hidden');
     }
-    $('#loginBtn').addEventListener('click',()=>tryLogin($('#keyInput').value.trim()));
-    $('#keyInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginBtn').click()});
+    async function tryLogin(u,p){
+      try{
+        const d=await new Promise(async(res,rej)=>{
+          const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+          const j=await r.json(); r.ok?res(j):rej(j);
+        });
+        TOKEN=d.token;ROLE=d.role;USERNAME=d.username;
+        localStorage.setItem('jr_admin_token',TOKEN);localStorage.setItem('jr_admin_role',ROLE);localStorage.setItem('jr_admin_user',USERNAME);
+        applyRole();$('#loginScreen').classList.add('hidden');$('#panel').classList.remove('hidden');
+        toast('خوش آمدید '+USERNAME+' ('+(ROLE==='admin'?'مدیر':'حسابدار')+')');
+        boot();
+      }catch(e){toast(e.message||'ورود ناموفق')}
+    }
+    function applyRole(){
+      // accounting: no users tab, cannot change order status
+      const usersTab=document.querySelector('[data-tab="users"]');
+      if(ROLE!=='admin'&&usersTab)usersTab.classList.add('hidden');
+      $('#whoami').textContent=USERNAME+' — '+(ROLE==='admin'?'مدیر':'حسابدار');
+    }
+    $('#loginBtn').addEventListener('click',()=>tryLogin($('#adminUser').value.trim(),$('#adminPass').value));
+    $('#adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginBtn').click()});
     $('#logoutBtn').addEventListener('click',logout);
 
     document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
@@ -137,10 +160,12 @@
 
     async function loadOrders(){
       const box=$('#tab-orders');
+      const payLabels={unpaid:'پرداخت نشده',paid:'پرداخت شده',failed:'پرداخت ناموفق',cash_on_delivery:'حضوری'};
+      const payClass={paid:'',failed:'pink','':'pink'};
       try{
         const orders=await api('/api/admin/orders');
-        box.innerHTML=orders.length?'<div class="card"><table><tr><th>#</th><th>مشتری</th><th>تلفن</th><th>اقلام</th><th>وضعیت</th><th>تاریخ</th></tr>'+
-          orders.map(o=>`<tr><td>${o.id}</td><td>${o.customer_name}<br><small class="meta">${o.note||''}</small></td><td><a href="tel:${o.phone}" style="color:var(--purple);text-decoration:none">${o.phone}</a></td><td>${o.items.map(i=>`${i.product} ×${i.qty}`).join('<br>')}</td><td><select data-order="${o.id}">${Object.entries(statusLabels).map(([k,v])=>`<option value="${k}"${k===o.status?' selected':''}>${v}</option>`).join('')}</select></td><td class="meta">${fa(o.created_at)}</td></tr>`).join('')+'</table></div>'
+        box.innerHTML=orders.length?'<div class="card"><table><tr><th>#</th><th>مشتری</th><th>تلفن</th><th>اقلام</th><th>آدرس</th><th>پرداخت</th><th>وضعیت</th><th>تاریخ</th></tr>'+
+          orders.map(o=>`<tr><td>${o.id}</td><td>${o.customer_name}<br><small class="meta">${o.note||''}</small></td><td><a href="tel:${o.phone}" style="color:var(--purple);text-decoration:none">${o.phone}</a></td><td>${o.items.map(i=>`${i.product} ×${i.qty}`).join('<br>')}</td><td style="max-width:180px;font-size:10.5px">${o.address||'—'}${o.postal_code?`<br><small class="meta">کدپستی: ${o.postal_code}</small>`:''}</td><td><span class="badge ${o.payment_status==='paid'?'':'pink'}">${payLabels[o.payment_status]||o.payment_status}</span>${o.payment_ref?`<br><small class="meta">${o.payment_ref}</small>`:''}</td><td><select data-order="${o.id}" ${ROLE!=='admin'?'disabled title="فقط مدیر"':''}>${Object.entries(statusLabels).map(([k,v])=>`<option value="${k}"${k===o.status?' selected':''}>${v}</option>`).join('')}</select></td><td class="meta">${fa(o.created_at)}</td></tr>`).join('')+'</table></div>'
         :'<div class="card empty">هنوز سفارشی ثبت نشده است</div>';
         box.querySelectorAll('select[data-order]').forEach(s=>s.addEventListener('change',async()=>{
           await api('/api/admin/orders/'+s.dataset.order,{method:'PATCH',body:JSON.stringify({status:s.value})});

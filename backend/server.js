@@ -14,10 +14,33 @@ const pool = new Pool({
 });
 
 const ADMIN_KEY = process.env.ADMIN_KEY || 'change-me';
-const requireAdmin = (req, res, next) => {
-  if ((req.headers['x-admin-key'] || '') !== ADMIN_KEY) {
-    return res.status(401).json({ error: 'unauthorized' });
+
+// ---- default panel accounts (seeded once) ----
+async function ensureAdmins() {
+  const { rows } = await pool.query('SELECT COUNT(*)::int AS n FROM admins');
+  if (rows[0].n > 0) return;
+  await pool.query(`INSERT INTO admins (username, password_hash, role) VALUES
+    ($1,$2,'admin'), ($3,$4,'accounting')`,
+    ['admin', hashPassword('admin1234'), 'hesabdar', hashPassword('hesab1234')]);
+  console.log('Seeded default panel accounts: admin/admin1234, hesabdar/hesab1234');
+}
+
+// admin panel auth: accepts the master key OR an admin-session token
+async function requireAdmin(req, res, next) {
+  if ((req.headers['x-admin-key'] || '') === ADMIN_KEY) {
+    req.adminRole = 'admin';
+    return next();
   }
+  const token = (req.headers.authorization || '').replace('Bearer ', '');
+  if (!token) return res.status(401).json({ error: 'unauthorized' });
+  const { rows } = await pool.query(
+    `SELECT a.role FROM admin_sessions s JOIN admins a ON a.id = s.admin_id WHERE s.token = $1`, [token]);
+  if (!rows[0]) return res.status(401).json({ error: 'unauthorized' });
+  req.adminRole = rows[0].role;
+  next();
+}
+const requireRoleAdmin = (req, res, next) => {
+  if (req.adminRole !== 'admin') return res.status(403).json({ error: 'این بخش فقط برای مدیر است' });
   next();
 };
 
@@ -146,8 +169,10 @@ app.post('/api/basket/checkout', requireAuth, async (req, res) => {
        JOIN products p ON p.id = b.product_id WHERE b.user_id = $1 FOR UPDATE`, [req.user.id]);
     if (!basket.rows.length) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'basket is empty' }); }
     const order = await client.query(
-      'INSERT INTO orders (user_id, customer_name, phone, note) VALUES ($1,$2,$3,$4) RETURNING id, created_at',
-      [req.user.id, req.user.full_name, req.user.phone, req.body?.note || null]);
+      `INSERT INTO orders (user_id, customer_name, phone, address, postal_code, note)
+       VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, created_at`,
+      [req.user.id, req.user.full_name, req.user.phone,
+       req.body?.address || null, req.body?.postal_code || null, req.body?.note || null]);
     for (const it of basket.rows) {
       await client.query(
         'INSERT INTO order_items (order_id, product_id, product_name, quantity) VALUES ($1,$2,$3,$4)',
@@ -162,6 +187,68 @@ app.post('/api/basket/checkout', requireAuth, async (req, res) => {
   } finally {
     client.release();
   }
+});
+
+// ---------- order details (owner only) ----------
+app.get('/api/orders/:id', requireAuth, async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT id, customer_name, phone, address, postal_code, note, status, payment_method,
+            payment_status, payment_ref, paid_at, created_at
+     FROM orders WHERE id = $1 AND user_id = $2`, [req.params.id, req.user.id]);
+  if (!rows[0]) return res.status(404).json({ error: 'not found' });
+  const items = await pool.query(
+    'SELECT product_name, quantity FROM order_items WHERE order_id = $1', [req.params.id]);
+  res.json({ ...rows[0], items: items.rows });
+});
+
+// choose payment method: cash on delivery, or go to the gateway
+app.post('/api/orders/:id/method', requireAuth, async (req, res) => {
+  const method = req.body?.method;
+  if (!['online', 'cash'].includes(method)) return res.status(400).json({ error: 'bad method' });
+  const paymentStatus = method === 'cash' ? 'cash_on_delivery' : 'unpaid';
+  const { rows } = await pool.query(
+    `UPDATE orders SET payment_method = $1, payment_status = $2
+     WHERE id = $3 AND user_id = $4 AND payment_status = 'unpaid' RETURNING id, payment_status`,
+    [method, paymentStatus, req.params.id, req.user.id]);
+  if (!rows[0]) return res.status(404).json({ error: 'not found or already paid' });
+  res.json(rows[0]);
+});
+
+// ---------- SANDBOX payment gateway ----------
+// Simulates an Iranian PSP (like Zarinpal/سپ). The customer's card data is
+// validated here and then DISCARDED — nothing card-related is ever stored.
+// Rules for testing: any Luhn-valid card succeeds; CVV2 = 000 simulates a
+// failed payment.
+const luhnValid = (digits) => {
+  let sum = 0, dbl = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let d = Number(digits[i]);
+    if (dbl) { d *= 2; if (d > 9) d -= 9; }
+    sum += d; dbl = !dbl;
+  }
+  return digits.length >= 12 && sum % 10 === 0;
+};
+
+app.post('/api/orders/:id/pay', requireAuth, async (req, res) => {
+  const { number, exp_month, exp_year, cvv2 } = req.body || {};
+  const digits = String(number || '').replace(/\D/g, '');
+  // validate then throw the card data away immediately
+  const valid = /^\d{3,4}$/.test(String(cvv2 || '')) &&
+    Number(exp_month) >= 1 && Number(exp_month) <= 12 &&
+    Number(exp_year) >= 1400 && Number(exp_year) <= 1500 &&
+    luhnValid(digits);
+  if (!valid) return res.status(400).json({ error: 'اطلاعات کارت نامعتبر است' });
+
+  const failed = String(cvv2) === '000' || digits.endsWith('0000');
+  const ref = failed ? null : 'JR' + crypto.randomInt(100000, 999999).toString();
+  const status = failed ? 'failed' : 'paid';
+  const { rows } = await pool.query(
+    `UPDATE orders SET payment_method = 'online', payment_status = $1, payment_ref = $2,
+            paid_at = CASE WHEN $1 = 'paid' THEN now() ELSE NULL END
+     WHERE id = $3 AND user_id = $4 AND payment_status IN ('unpaid','failed') RETURNING id, payment_status, payment_ref`,
+    [status, ref, req.params.id, req.user.id]);
+  if (!rows[0]) return res.status(404).json({ error: 'not found or already paid' });
+  res.json({ order_id: rows[0].id, payment_status: rows[0].payment_status, payment_ref: rows[0].payment_ref });
 });
 
 // ---------- public catalog ----------
@@ -202,9 +289,35 @@ app.post('/api/messages', async (req, res) => {
 });
 
 // ---------- admin ----------
+// ---------- admin panel: login & role-based access ----------
+async function ensureAdminsWithRetry(maxTries = 15) {
+  for (let i = 1; i <= maxTries; i++) {
+    try { await ensureAdmins(); return; }
+    catch (_e) { await new Promise(r => setTimeout(r, 2000)); }
+  }
+  console.error('admin seed failed after retries');
+}
+app.post('/api/admin/login', async (req, res) => {
+  const { username, password } = req.body || {};
+  if (!username || !password) return res.status(400).json({ error: 'username and password are required' });
+  const { rows } = await pool.query('SELECT * FROM admins WHERE username = $1', [username.trim()]);
+  if (!rows[0] || !verifyPassword(password, rows[0].password_hash)) {
+    return res.status(401).json({ error: 'نام کاربری یا رمز اشتباه است' });
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  await pool.query('INSERT INTO admin_sessions (token, admin_id) VALUES ($1,$2)', [token, rows[0].id]);
+  res.json({ token, role: rows[0].role, username: rows[0].username });
+});
+app.post('/api/admin/logout', requireAdmin, async (req, res) => {
+  const token = (req.headers.authorization || '').replace('Bearer ', '');
+  if (token) await pool.query('DELETE FROM admin_sessions WHERE token = $1', [token]);
+  res.json({ ok: true });
+});
+
 app.get('/api/admin/orders', requireAdmin, async (_req, res) => {
   const { rows } = await pool.query(`
-    SELECT o.id, o.customer_name, o.phone, o.note, o.status, o.created_at, u.full_name AS account_name,
+    SELECT o.id, o.customer_name, o.phone, o.address, o.postal_code, o.note, o.status,
+           o.payment_method, o.payment_status, o.payment_ref, o.created_at, u.full_name AS account_name,
            COALESCE(json_agg(json_build_object('product', oi.product_name, 'qty', oi.quantity))
                     FILTER (WHERE oi.id IS NOT NULL), '[]') AS items
     FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id
@@ -212,7 +325,7 @@ app.get('/api/admin/orders', requireAdmin, async (_req, res) => {
     GROUP BY o.id, u.full_name ORDER BY o.id DESC`);
   res.json(rows);
 });
-app.patch('/api/admin/orders/:id', requireAdmin, async (req, res) => {
+app.patch('/api/admin/orders/:id', requireAdmin, requireRoleAdmin, async (req, res) => {
   const allowed = ['new', 'contacted', 'done', 'canceled'];
   if (!allowed.includes(req.body?.status)) return res.status(400).json({ error: 'bad status' });
   const { rows } = await pool.query('UPDATE orders SET status = $1 WHERE id = $2 RETURNING id, status',
@@ -224,7 +337,7 @@ app.get('/api/admin/messages', requireAdmin, async (_req, res) => {
   const { rows } = await pool.query('SELECT * FROM messages ORDER BY id DESC');
   res.json(rows);
 });
-app.get('/api/admin/users', requireAdmin, async (_req, res) => {
+app.get('/api/admin/users', requireAdmin, requireRoleAdmin, async (_req, res) => {
   const { rows } = await pool.query(
     'SELECT id, full_name, phone, email, created_at FROM users ORDER BY id DESC');
   res.json(rows);
@@ -262,4 +375,5 @@ app.delete('/api/admin/products/:id', requireAdmin, async (req, res) => {
 });
 
 const port = process.env.PORT || 3000;
+ensureAdminsWithRetry();
 app.listen(port, () => console.log(`API listening on :${port}`));

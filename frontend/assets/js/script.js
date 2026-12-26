@@ -137,15 +137,9 @@ async function renderBasket(){
   }catch(_e){box.innerHTML='<p class="basket-empty">سرویس سبد خرید در دسترس نیست</p>'}
 }
 async function refreshBasketCountAndRender(){await refreshBasketCount();renderBasket()}
-document.querySelector('#checkoutBtn').addEventListener('click',async()=>{
-  try{
-    const r=await fetch('/api/basket/checkout',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:'{}'});
-    const data=await r.json();
-    if(!r.ok)return showToast(data.error||'خطا در ثبت سفارش');
-    count=0;document.querySelector('#cartCount').textContent='۰';
-    closeModal('#basketModal');
-    showToast(`درخواست خرید #${data.order_id} ثبت شد ✓ برای هماهنگی پرداخت با شما تماس می‌گیریم`);
-  }catch(_e){showToast('سرویس سفارش در دسترس نیست')}
+document.querySelector('#checkoutBtn').addEventListener('click',()=>{
+  if(!count)return showToast('سبد خرید شما خالی است');
+  window.location.href='checkout.html';
 });
 
 const grid=document.querySelector('#productGrid');

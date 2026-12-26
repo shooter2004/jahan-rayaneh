@@ -48,14 +48,20 @@ CREATE TABLE IF NOT EXISTS basket_items (
   PRIMARY KEY (user_id, product_id)
 );
 
--- ============ Orders (placed from the basket, no online payment yet) ============
+-- ============ Orders (placed from the basket, paid via gateway or on delivery) ============
 CREATE TABLE IF NOT EXISTS orders (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id),
   customer_name TEXT NOT NULL,     -- snapshot at checkout time
   phone TEXT NOT NULL,
+  address TEXT,                    -- shipping address (checkout step)
+  postal_code TEXT,
   note TEXT,
   status TEXT NOT NULL DEFAULT 'new',   -- new | contacted | done | canceled
+  payment_method TEXT,             -- online | cash
+  payment_status TEXT NOT NULL DEFAULT 'unpaid',  -- unpaid | paid | failed | cash_on_delivery
+  payment_ref TEXT,                -- gateway reference (sandbox or real)
+  paid_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -65,6 +71,20 @@ CREATE TABLE IF NOT EXISTS order_items (
   product_id INTEGER REFERENCES products(id),
   product_name TEXT NOT NULL,
   quantity INTEGER NOT NULL DEFAULT 1
+);
+
+-- ============ Admin panel accounts (two roles) ============
+CREATE TABLE IF NOT EXISTS admins (
+  id SERIAL PRIMARY KEY,
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('admin','accounting'))  -- admin = everything, accounting = orders/messages + product management
+);
+
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token TEXT PRIMARY KEY,
+  admin_id INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- ============ Contact / newsletter ============

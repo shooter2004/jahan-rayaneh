@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تکمیل سفارش | جهان رایانه</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/checkout.css" />
+</head>
+<body>
+  <header class="co-header">
+    <a class="co-brand" href="index.html"><span>✦</span> جهان رایانه</a>
+    <div class="co-steps">
+      <span class="step" data-step="1">۱. اطلاعات ارسال</span>
+      <span class="sep">←</span>
+      <span class="step" data-step="2">۲. بازبینی سفارش</span>
+      <span class="sep">←</span>
+      <span class="step" data-step="3">۳. پرداخت</span>
+    </div>
+    <a class="back-link" href="index.html">بازگشت به فروشگاه</a>
+  </header>
+
+  <main class="wrap">
+    <!-- STEP 1: shipping info -->
+    <section id="step1" class="co-section">
+      <div class="co-card">
+        <h2>اطلاعات ارسال</h2>
+        <div class="grid2">
+          <div class="field"><label>نام و نام خانوادگی</label><input id="fullName" /></div>
+          <div class="field"><label>شماره موبایل</label><input id="phone" /></div>
+        </div>
+        <div class="field"><label>آدرس کامل</label><textarea id="address" placeholder="استان، شهر، خیابان، پلاک و واحد"></textarea></div>
+        <div class="grid2">
+          <div class="field"><label>کد پستی (اختیاری)</label><input id="postalCode" /></div>
+          <div class="field"><label>یادداشت برای فروشنده (اختیاری)</label><input id="note" /></div>
+        </div>
+        <button class="primary-btn" id="toStep2">ادامه <span>←</span></button>
+      </div>
+    </section>
+
+    <!-- STEP 2: review -->
+    <section id="step2" class="co-section hidden">
+      <div class="co-card">
+        <h2>بازبینی سفارش</h2>
+        <div id="reviewItems"></div>
+        <div id="reviewShipping" class="ship-summary"></div>
+        <div class="row-btns">
+          <button class="ghost-btn" id="backTo1">→ ویرایش اطلاعات ارسال</button>
+          <button class="primary-btn" id="placeOrder">ثبت نهایی سفارش و پرداخت <span>←</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: payment method -->
+    <section id="step3" class="co-section hidden">
+      <div class="co-card">
+        <h2>روش پرداخت</h2>
+        <p class="muted" id="orderRefLine"></p>
+        <div class="pay-methods">
+          <button class="pay-method" id="payOnline">
+            <span class="pm-icon">💳</span>
+            <span><b>پرداخت اینترنتی</b><small>از طریق درگاه پرداخت (نسخه آزمایشی)</small></span>
+            <span class="pm-arrow">←</span>
+          </button>
+          <button class="pay-method" id="payCash">
+            <span class="pm-icon">🏪</span>
+            <span><b>پرداخت حضوری</b><small>پرداخت هنگام دریافت کالا در فروشگاه</small></span>
+            <span class="pm-arrow">←</span>
+          </button>
+        </div>
+        <button class="ghost-btn" id="backTo2">→ بازگشت</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: result -->
+    <section id="stepResult" class="co-section hidden">
+      <div class="co-card result-card">
+        <div id="resultBody"></div>
+        <a class="primary-btn" href="index.html" style="justify-content:center;text-decoration:none">بازگشت به فروشگاه</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- SANDBOX GATEWAY (full-screen, bank style) -->
+  <div class="gateway" id="gateway">
+    <div class="gw-card">
+      <div class="gw-head">
+        <b>درگاه پرداخت اینترنتی</b>
+        <small>جهان رایانه — فروشگاه تجهیزات دیجیتال</small>
+      </div>
+      <div class="gw-sandbox">🔒 محیط آزمایشی — اطلاعات کارت شما فقط برای اعتبارسنجی لحظه‌ای استفاده و هرگز ذخیره نمی‌شود</div>
+      <div class="gw-body">
+        <div class="gw-amount">
+          <small>مبلغ قابل پرداخت</small>
+          <b>توافقی — پس از ثبت سفارش با شما تماس گرفته می‌شود</b>
+        </div>
+        <form id="gwForm" class="gw-form">
+          <label>شماره کارت</label>
+          <input id="gwNumber" inputmode="numeric" placeholder="---- ---- ---- ----" maxlength="19" autocomplete="off" />
+          <div class="gw-row">
+            <div><label> ماه انقضا</label><input id="gwMonth" inputmode="numeric" placeholder="ماه (۱-۱۲)" maxlength="2" autocomplete="off" /></div>
+            <div><label>سال انقضا</label><input id="gwYear" inputmode="numeric" placeholder="سال شمسی" maxlength="4" autocomplete="off" /></div>
+            <div><label>CVV2</label><input id="gwCvv" type="password" inputmode="numeric" placeholder="***" maxlength="4" autocomplete="off" /></div>
+          </div>
+          <div class="gw-error" id="gwError"></div>
+          <button class="gw-pay" id="gwPayBtn" type="submit">پرداخت</button>
+          <button class="gw-cancel" id="gwCancel" type="button">انصراف و بازگشت</button>
+          <div class="gw-hint">کارت آزمایشی: <b>4242 4242 4242 4242</b> — برای شبیه‌سازی پرداخت ناموفق، CVV2 را <b>000</b> وارد کنید</div>
+        </form>
+        <div class="gw-processing hidden" id="gwProcessing">
+          <div class="spinner"></div>
+          <p>در حال اتصال به شبکه بانکی...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="assets/js/checkout.js"></script>
+</body>
+</html>
