@@ -13,26 +13,68 @@
 <body>
   <div class="announcement">پشتیبانی تخصصی قبل از خرید <span>✦</span> ضمانت اصالت کالا</div>
   <header class="site-header">
-    <div class="header-top container">
-      <a class="brand" href="#top" aria-label="جهان رایانه"><img class="brand-logo" src="assets/images/logo.jpg" alt="لوگو جهان رایانه" /><span>جهان رایانه</span></a>
-      <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجوی محصول، برند یا دسته‌بندی..." /></div>
-      <div class="header-actions">
-        <button class="icon-action" id="accountBtn"><span>♙</span><small>ورود / ثبت‌نام</small></button>
-        <button class="icon-action cart-action" id="cartBtn"><span>🛒<b id="cartCount">۰</b></span><small>سبد خرید</small></button>
+    <div class="lr-top">
+      <div class="lr-side">
+        <button class="lr-icon-btn" id="categoryToggle" title="دسته‌بندی کالاها" aria-label="دسته‌بندی کالاها"><span class="lr-grid-icon">▦</span></button>
+      </div>
+      <a class="brand lr-brand" href="#top" aria-label="جهان رایانه"><img class="brand-logo" src="assets/images/logo.jpg" alt="لوگو جهان رایانه" /><span class="lr-brand-name">جهان <b>رایانه</b></span></a>
+      <div class="lr-side">
+        <a class="lr-icon-btn" href="tel:03442260148" title="تماس با فروشگاه">☎</a>
+        <button class="lr-icon-btn" id="accountBtn" title="ورود / ثبت‌نام">👤<small class="lr-btn-label">ورود / ثبت‌نام</small></button>
+        <button class="lr-icon-btn cart-action" id="cartBtn" title="سبد خرید">🛒<b id="cartCount">۰</b></button>
       </div>
     </div>
-    <nav class="main-nav container">
-      <button class="category-button" id="categoryToggle">☰ <strong>دسته‌بندی کالاها</strong></button>
-      <div class="nav-links"><a href="#products">محصولات</a><a href="#offers">پیشنهاد ویژه</a><a href="#assemblies">نمونه اسمبل‌ها</a><a href="config.html">پیشنهاد کانفیگ هوشمند</a><a href="#services">خدمات ما</a></div>
-      <a class="support-link" href="tel:03442260148">☎ ۰۳۴-۴۲۲۶۰۱۴۸</a>
-    </nav>
-    <div class="category-menu container" id="categoryMenu"><a href="#offers" data-cat="laptop">لپ‌تاپ <span>‹</span></a><div class="sub-brands"><button data-cat="laptop" data-brand="ASUS">ASUS</button><button data-cat="laptop" data-brand="LENOVO">LENOVO</button><button data-cat="laptop" data-brand="HP">HP</button><button data-cat="laptop" data-brand="MSI">MSI</button></div><a href="#offers" data-cat="accessory">جانبی</a><a href="#offers" data-cat="office">ماشین‌های اداری</a></div>
+    <div class="lr-searchrow">
+      <a class="lr-cta-pill" href="config.html"><span class="lr-cta-icon">✦</span><span>پیشنهاد<br><b>هوشمند</b></span></a>
+      <div class="lr-search"><input id="searchInput" type="search" placeholder="جستجو کنید، مثلا لپ‌تاپ ایسوس" aria-label="جستجو"><span class="lr-search-icon">⌕</span></div>
+    </div>
+    <div class="category-menu lion-mega" id="categoryMenu">
+      <div class="lm-col">
+        <h4>لپ‌تاپ</h4>
+        <a href="#offers" data-cat="laptop">همه لپ‌تاپ‌ها</a>
+        <div class="sub-brands lm-brands"><button data-cat="laptop" data-brand="ASUS">ASUS</button><button data-cat="laptop" data-brand="LENOVO">LENOVO</button><button data-cat="laptop" data-brand="HP">HP</button><button data-cat="laptop" data-brand="MSI">MSI</button></div>
+      </div>
+      <div class="lm-col">
+        <h4>دسته‌بندی‌ها</h4>
+        <a href="#offers" data-cat="accessory">لوازم جانبی</a>
+        <a href="#offers" data-cat="office">ماشین‌های اداری</a>
+        <a href="#offers" data-cat="all">همه محصولات</a>
+      </div>
+      <div class="lm-col">
+        <h4>دسترسی سریع</h4>
+        <a href="#assemblies">نمونه اسمبل‌ها</a>
+        <a href="config.html">پیشنهاد کانفیگ هوشمند</a>
+        <a href="#offers">پیشنهاد شگفت‌انگیز</a>
+        <a href="#blog">مجله جهان رایانه</a>
+      </div>
+    </div>
   </header>
 
   <main id="top">
-    <section class="hero container">
-      <div class="hero-copy"><div class="eyebrow">انتخاب هوشمند، تجربه بهتر</div><h1>تکنولوژی که<br><em>با شما رشد می‌کند.</em></h1><p>جدیدترین تجهیزات دیجیتال را با مشاوره تخصصی، ضمانت اصالت و ارسال سریع تجربه کنید.</p><div class="hero-cta"><a class="primary-btn" href="#products">مشاهده محصولات <span>←</span></a><a class="text-btn" href="#services">چرا جهان رایانه؟</a></div><div class="hero-note"><span>✓</span> ضمانت اصالت کالا <span>✓</span> ۷ روز ضمانت بازگشت</div></div>
-      <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="product-stage"><div class="laptop-screen"><div class="screen-glow"></div><span>JAHAN<br><b>RAYANEH</b></span></div><div class="laptop-base"></div></div><div class="floating-tag tag-one">NEW<br><b>2026</b></div><div class="floating-tag tag-two">تا ۲۰٪<br><b>تخفیف</b></div></div>
+    <section class="lr-hero container">
+      <div class="lr-big-slider" id="bigSlider">
+        <div class="lr-slides">
+          <div class="lr-slide g-purple active">
+            <div class="lr-slide-copy"><span class="lr-slide-tag">جدیدترین تجهیزات ۱۴۰۵</span><h2>تکنولوژی که<br>با شما رشد می‌کند</h2><p>با مشاوره تخصصی، ضمانت اصالت و ارسال سریع به سراسر کشور</p><a href="#offers" class="lr-slide-btn">مشاهده محصولات <span>←</span></a></div>
+            <div class="lr-slide-art">💻</div>
+          </div>
+          <div class="lr-slide g-pink">
+            <div class="lr-slide-copy"><span class="lr-slide-tag">فرصت محدود</span><h2>پیشنهادهای<br>شگفت‌انگیز امروز</h2><p>تخفیف‌های ویژه روی منتخب لپ‌تاپ‌ها و سیستم‌های گیمینگ</p><a href="#offers" class="lr-slide-btn">دیدن تخفیف‌ها <span>←</span></a></div>
+            <div class="lr-slide-art">🔥</div>
+          </div>
+          <div class="lr-slide g-navy">
+            <div class="lr-slide-copy"><span class="lr-slide-tag">مشاوره هوشمند</span><h2>کانفیگ مناسب<br>شما را انتخاب کنید</h2><p>کار و بودجه‌تان را بگویید؛ بهترین گزینه‌های موجود را پیشنهاد می‌دهیم</p><a href="config.html" class="lr-slide-btn">شروع پیشنهاد هوشمند <span>←</span></a></div>
+            <div class="lr-slide-art">✨</div>
+          </div>
+        </div>
+        <button class="lr-arrow lr-prev" aria-label="اسلاید قبلی">›</button>
+        <button class="lr-arrow lr-next" aria-label="اسلاید بعدی">‹</button>
+        <div class="lr-dots" id="lrDots"></div>
+      </div>
+      <a class="lr-small-slide" href="tel:03442260148">
+        <span class="lr-small-icon">☎</span>
+        <span class="lr-small-copy"><b>مشاوره و پشتیبانی تخصصی</b><small>۰۳۴-۴۲۲۶۰۱۴۸ — پیش از خرید پاسخ‌گوی شما هستیم</small><em>ضمانت اصالت کالا ✓</em></span>
+      </a>
     </section>
 
     <section class="trust-strip container" id="services"><div><span>◈</span><b>ضمانت اصالت</b><small>خرید مطمئن و شفاف</small></div><div><span>↯</span><b>ارسال سریع</b><small>به سراسر کشور</small></div><div><span>♡</span><b>مشاوره رایگان</b><small>قبل و بعد از خرید</small></div><div><span>↺</span><b>۷ روز بازگشت</b><small>خرید بدون نگرانی</small></div></section>
@@ -97,6 +139,13 @@
 
   <footer><div class="footer-main container"><div><a class="brand footer-brand" href="#top"><img class="brand-logo" src="assets/images/logo.jpg" alt="لوگو جهان رایانه" /><span>جهان رایانه</span></a><p>فروشگاه تخصصی تجهیزات کامپیوتر و دیجیتال<br>سیرجان، چهارراه انصار، ابتدای خیابان نصیری جنوبی، شرکت جهان رایانه<br><a class="footer-phone" href="tel:03442260148">☎ ۰۳۴-۴۲۲۶۰۱۴۸</a></p><div class="social-links"><a href="https://www.instagram.com/jahanrayanehco/" title="اینستاگرام">اینستاگرام ↗</a><a href="https://tlgrm.me/jahanrayanehco" title="تلگرام">تلگرام ↗</a></div></div><div><h4>دسترسی سریع</h4><a href="#products">همه محصولات</a><a href="#offers">پیشنهادهای ویژه</a><a href="#blog">مجله جهان رایانه</a></div><div><h4>راهنمای خرید</h4><a href="#services">شیوه ارسال</a><a href="#services">ضمانت بازگشت</a><a href="mailto:hello@jahanrayaneh.ir">تماس با ما</a></div><div><h4>عضویت در خبرنامه</h4><p>از تخفیف‌ها و محصولات جدید باخبر شوید.</p><div class="newsletter"><input type="email" placeholder="ایمیل شما" /><button>←</button></div></div></div><div class="footer-bottom container"><span>© ۱۴۰۵ جهان رایانه · همه حقوق محفوظ است.</span><span>ساخته شده برای آینده <b>✦</b></span></div></footer>
   <div class="toast" id="toast">محصول به سبد خرید اضافه شد ✓</div>
+  <nav class="lr-mobile-nav">
+    <button data-mnav="home" title="خانه">🏠</button>
+    <button data-mnav="cats" title="دسته‌بندی">▦</button>
+    <button data-mnav="search" title="جستجو">⌕</button>
+    <button data-mnav="account" title="حساب">👤</button>
+    <button data-mnav="cart" title="سبد خرید" class="lr-mcart">🛒<b class="lr-mcount" id="cartCountM">۰</b></button>
+  </nav>
   <!-- Auth modal -->
   <div class="auth-modal" id="authModal" role="dialog" aria-modal="true">
     <div class="auth-card">
