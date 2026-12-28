@@ -164,19 +164,60 @@ function bindCards(){
   document.querySelectorAll('.product-image,.product-title').forEach(el=>{
     el.addEventListener('click',()=>openLightbox(Number(el.dataset.index)));
   });
-  document.querySelectorAll('.add-btn').forEach(btn=>btn.addEventListener('click',async()=>{
-    if(!user){showToast('برای افزودن به سبد خرید وارد حساب شوید');showAuthMode('login');return openModal('#authModal')}
-    const pid=Number(btn.dataset.pid);
-    if(!pid){showToast('در حالت دموی استاتیک سبد خرید فعال نیست');return}
-    try{
-      const r=await fetch('/api/basket/items',{method:'POST',
-        headers:{'Content-Type':'application/json',...authHeaders()},
-        body:JSON.stringify({product_id:pid,quantity:1})});
-      if(!r.ok)throw 0;
-      await refreshBasketCount();
-      showToast(`${btn.dataset.name} به سبد خرید اضافه شد ✓`);
-    }catch(_e){showToast('سرویس سبد خرید در دسترس نیست')}
-  }));
+  document.querySelectorAll('.add-btn').forEach(btn=>btn.addEventListener('click',()=>addToBasket(Number(btn.dataset.pid),btn.dataset.name)));
+}
+async function addToBasket(pid,name){
+  if(!user){showToast('برای افزودن به سبد خرید وارد حساب شوید');showAuthMode('login');return openModal('#authModal')}
+  if(!pid){showToast('در حالت دموی استاتیک سبد خرید فعال نیست');return}
+  try{
+    const r=await fetch('/api/basket/items',{method:'POST',
+      headers:{'Content-Type':'application/json',...authHeaders()},
+      body:JSON.stringify({product_id:pid,quantity:1})});
+    if(!r.ok)throw 0;
+    await refreshBasketCount();
+    showToast(`${name} به سبد خرید اضافه شد ✓`);
+  }catch(_e){showToast('سرویس سبد خرید در دسترس نیست')}
+}
+
+// ===== پیشنهاد کانفیگ هوشمند (smart config advisor) =====
+const SMART_USAGE=[
+ {id:'gaming',label:'گیمینگ 🎮'},
+ {id:'design',label:'طراحی و رندر 🎨'},
+ {id:'office',label:'اداری و خانگی 🏢'},
+ {id:'editing',label:'مونتاژ و تدوین 🎬'}
+];
+const SMART_BUDGET=[
+ {id:'eco',label:'اقتصادی'},
+ {id:'mid',label:'میان‌رده'},
+ {id:'high',label:'پرچم‌دار'}
+];
+const SMART_RULES={
+ gaming:{eco:[1],mid:[2],high:[2,4]},
+ design:{eco:[1],mid:[3],high:[3]},
+ office:{eco:[1],mid:[4],high:[4]},
+ editing:{eco:[1],mid:[3],high:[3,4]}
+};
+let smartUsage=null,smartBudget=null;
+function initSmartConfig(){
+  const box=document.querySelector('#smart-config');if(!box)return;
+  document.querySelector('#usageChips').innerHTML=SMART_USAGE.map(u=>`<button class="smart-chip" data-u="${u.id}">${u.label}</button>`).join('');
+  document.querySelector('#budgetChips').innerHTML=SMART_BUDGET.map(b=>`<button class="smart-chip" data-b="${b.id}">${b.label}</button>`).join('');
+  box.addEventListener('click',e=>{
+    const u=e.target.closest('[data-u]');if(u){smartUsage=u.dataset.u;
+      box.querySelectorAll('[data-u]').forEach(c=>c.classList.toggle('active',c===u));return}
+    const b=e.target.closest('[data-b]');if(b){smartBudget=b.dataset.b;
+      box.querySelectorAll('[data-b]').forEach(c=>c.classList.toggle('active',c===b))}
+  });
+  document.querySelector('#smartBtn').addEventListener('click',()=>{
+    if(!smartUsage||!smartBudget)return showToast('اول کاربرد و بودجه را انتخاب کنید');
+    const ids=SMART_RULES[smartUsage][smartBudget];
+    const picks=ids.map(id=>products.find(p=>p.id===id)).filter(Boolean);
+    const res=document.querySelector('#smartResults');
+    if(!picks.length){res.innerHTML='<p class="smart-empty">فعلاً گزینه‌ای برای این ترکیب نداریم — با ما تماس بگیرید: ☎ ۰۳۴-۴۲۲۶۰۱۴۸</p>';return}
+    res.innerHTML=picks.map(p=>`<div class="smart-result"><div class="sr-img"><img src="${p.image}" alt="${p.name}" loading="lazy"></div><h4>${p.name}</h4><p>${p.desc}</p><button class="add-mini" data-spid="${p.id}" data-sname="${p.name}">افزودن به سبد</button></div>`).join('');
+    res.querySelectorAll('.add-mini').forEach(b=>b.addEventListener('click',()=>addToBasket(Number(b.dataset.spid),b.dataset.sname)));
+    res.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
 }
 function setFilter(cat,brand){
   activeCat=cat;activeBrand=brand;
@@ -240,5 +281,5 @@ if(newsletter){
   });
 }
 
-function bootUI(){renderProducts();refreshUser()}
+function bootUI(){renderProducts();refreshUser();initSmartConfig()}
 loadData().then(bootUI);
