@@ -266,7 +266,7 @@ app.get('/api/products', async (req, res) => {
   const params = [];
   if (category && category !== 'all') { params.push(category); conds.push(`p.category_slug = $${params.length}`); }
   if (brand) { params.push(brand); conds.push(`p.brand = $${params.length}`); }
-  if (search) { params.push(`%${search}%`); conds.push(`p.name ILIKE $${params.length}`); }
+  if (search) { params.push(`%${search}%`); conds.push(`(p.name ILIKE $${params.length} OR p.short_desc ILIKE $${params.length} OR p.specs::text ILIKE $${params.length})`); }
   const { rows } = await pool.query(
     `SELECT p.id, p.name, p.category_slug, p.brand, p.tag, p.image, p.short_desc, p.specs, p.created_at
      FROM products p WHERE ${conds.join(' AND ')} ORDER BY p.id DESC`, params);
@@ -339,7 +339,31 @@ app.get('/api/admin/messages', requireAdmin, async (_req, res) => {
 });
 app.get('/api/admin/users', requireAdmin, requireRoleAdmin, async (_req, res) => {
   const { rows } = await pool.query(
-    'SELECT id, full_name, phone, email, created_at FROM users ORDER BY id DESC');
+    `SELECT u.id, u.full_name, u.phone, u.email, u.created_at,
+            (SELECT COUNT(*)::int FROM orders o WHERE o.user_id = u.id) AS orders_count
+     FROM users u ORDER BY u.id DESC`);
+  res.json(rows);
+});
+
+app.get('/api/admin/stats', requireAdmin, async (_req, res) => {
+  const q = async (sql) => (await pool.query(sql)).rows[0];
+  const orders = await q(`SELECT
+      COUNT(*)::int AS total,
+      COUNT(*) FILTER (WHERE payment_status = 'paid')::int AS paid,
+      COUNT(*) FILTER (WHERE payment_status = 'failed')::int AS failed,
+      COUNT(*) FILTER (WHERE payment_status = 'cash_on_delivery')::int AS cash,
+      COUNT(*) FILTER (WHERE payment_status = 'unpaid')::int AS unpaid,
+      COUNT(*) FILTER (WHERE status = 'new')::int AS new_status
+    FROM orders`);
+  const users = await q('SELECT COUNT(*)::int AS n FROM users');
+  const products = await q('SELECT COUNT(*)::int AS n FROM products WHERE is_active = TRUE');
+  const messages = await q('SELECT COUNT(*)::int AS n FROM messages');
+  res.json({
+    orders: orders, users: users.n, products: products.n, messages: messages.n
+  });
+});
+app.get('/api/admin/products', requireAdmin, async (_req, res) => {
+  const { rows } = await pool.query('SELECT * FROM products ORDER BY id');
   res.json(rows);
 });
 app.post('/api/admin/products', requireAdmin, async (req, res) => {

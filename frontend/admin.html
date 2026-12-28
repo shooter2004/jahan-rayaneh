@@ -7,45 +7,64 @@
   <meta name="robots" content="noindex" />
   <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{--ink:#211b35;--muted:#817b91;--purple:#6c35cf;--pink:#ef4c9a;--lav:#f5f0ff;--line:#e9e3f2}
-    *{box-sizing:border-box}body{margin:0;font-family:Estedad,Arial,sans-serif;background:#fbfaff;color:var(--ink);line-height:1.7}
-    header{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
-    .logo{font-weight:800;font-size:17px}.logo b{color:var(--pink)}
+    :root{--ink:#211b35;--muted:#817b91;--purple:#6c35cf;--pink:#ef4c9a;--lav:#f5f0ff;--line:#e9e3f2;--green:#0d9d6c;--gold:#d8a013;--red:#d64550;--blue:#2563b0}
+    *{box-sizing:border-box}body{margin:0;font-family:Estedad,Arial,sans-serif;background:#f6f3fb;color:var(--ink);line-height:1.7}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+    .logo{font-weight:800;font-size:16px}.logo b{color:var(--pink)}
     header .spacer{flex:1}
-    button{font:inherit;cursor:pointer}
-    .logout-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 14px;font-size:11px}
+    .whoami{font-size:10.5px;background:var(--lav);color:var(--purple);border-radius:14px;padding:4px 12px;font-weight:700}
+    .logout-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 14px;font-size:11px;cursor:pointer}
     .logout-btn:hover{border-color:var(--pink);color:var(--pink)}
-    .wrap{max-width:1050px;margin:auto;padding:24px 28px}
-    .tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
-    .tab{border:1px solid var(--line);background:#fff;color:#5f596d;border-radius:20px;padding:7px 18px;font-size:12px;font-weight:700}
+    .wrap{max-width:1150px;margin:auto;padding:22px 24px}
+    .tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+    .tab{border:1px solid var(--line);background:#fff;color:#5f596d;border-radius:20px;padding:7px 18px;font-size:12px;font-weight:700;cursor:pointer;position:relative}
     .tab.active{background:linear-gradient(100deg,var(--purple),#9c4ed2);color:#fff;border-color:transparent}
-    .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
-    .card h3{margin:0 0 10px;font-size:14px}
-    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-    .meta{color:var(--muted);font-size:10.5px}
-    .badge{display:inline-block;background:var(--lav);color:var(--purple);border-radius:6px;padding:2px 9px;font-size:10px;font-weight:700}
-    .badge.pink{background:#ffe2ee;color:#d73d7e}
+    .tab .n{position:absolute;top:-6px;left:-6px;background:var(--pink);color:#fff;border-radius:10px;font-size:9px;padding:1px 7px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+    .card h3{margin:0 0 12px;font-size:14px}
+    /* dashboard */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:2px}
+    .stat b{font-size:22px}.stat span{font-size:10.5px;color:var(--muted)}.stat i{font-style:normal;font-size:9.5px;font-weight:700;border-radius:6px;padding:1px 7px;justify-self:start}
+    .stat.purple{border-top:3px solid var(--purple)}.stat.pink{border-top:3px solid var(--pink)}.stat.green{border-top:3px solid var(--green)}.stat.gold{border-top:3px solid var(--gold)}
+    .i-purple{background:#efe6ff;color:var(--purple)}.i-pink{background:#ffe9f2;color:var(--pink)}.i-green{background:#e6f8f0;color:var(--green)}.i-gold{background:#fdf3d7;color:var(--gold)}
+    /* filters */
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+    .fchip{border:1px solid var(--line);background:#fff;color:#5f596d;border-radius:18px;padding:5px 14px;font-size:10.5px;font-weight:700;cursor:pointer}
+    .fchip.active{background:var(--purple);border-color:transparent;color:#fff}
+    .search-in{border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:11px;font-family:inherit;width:220px;outline:0}
     table{width:100%;border-collapse:collapse;font-size:12px}
-    th{text-align:right;color:var(--muted);font-size:10.5px;padding:8px 6px;border-bottom:2px solid var(--lav)}
+    th{text-align:right;color:var(--muted);font-size:10px;padding:8px 6px;border-bottom:2px solid var(--lav)}
     td{padding:9px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
-    select{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11px;background:#fff}
-    .del-btn{border:1px solid #ffd2e2;background:#fff;color:#d73d7e;border-radius:8px;padding:4px 11px;font-size:10.5px}
-    .del-btn:hover{background:#d73d7e;color:#fff}
+    tr.main-row:hover{background:#fbfaff}
+    .pay-badge{display:inline-block;border-radius:6px;padding:2px 9px;font-size:10px;font-weight:700}
+    .pb-paid{background:#e6f8f0;color:var(--green)}.pb-unpaid{background:#fdf3d7;color:var(--gold)}.pb-failed{background:#fdeaec;color:var(--red)}.pb-cash{background:#e8f0fb;color:var(--blue)}
+    select{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:11px;background:#fff;font-family:inherit}
+    select:disabled{opacity:.55;cursor:not-allowed}
+    .del-btn{border:1px solid #ffd2e2;background:#fff;color:var(--red);border-radius:8px;padding:4px 11px;font-size:10.5px;cursor:pointer}
+    .del-btn:hover{background:var(--red);color:#fff}
+    .restore-btn{border:1px solid #d4f0e4;background:#fff;color:var(--green);border-radius:8px;padding:4px 11px;font-size:10.5px;cursor:pointer}
+    .restore-btn:hover{background:var(--green);color:#fff}
     .empty{color:var(--muted);font-size:12px;text-align:center;padding:24px}
-    input,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:12px;width:100%}
+    .expand-btn{border:0;background:var(--lav);color:var(--purple);border-radius:8px;width:26px;height:26px;cursor:pointer;font-size:14px}
+    tr.detail-row td{background:#fbfaff;border-bottom:2px solid var(--lav)}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:11px}
+    .detail-grid b{color:var(--purple)}
+    .inactive-row td{opacity:.55}
+    input,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:12px;width:100%;outline:0}
     textarea{resize:vertical;min-height:70px}
     label{font-size:11px;font-weight:700;display:block;margin:10px 0 5px}
-    .submit-btn{background:linear-gradient(100deg,var(--purple),#9c4ed2);color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:12px;font-weight:700;margin-top:14px}
-    .submit-btn:hover{opacity:.92}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .submit-btn{background:linear-gradient(100deg,var(--purple),#9c4ed2);color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:12px;font-weight:700;cursor:pointer;margin-top:14px}
+    .img-cell{width:64px}.img-cell img{width:60px;height:44px;object-fit:cover;border-radius:7px}
     .toast{position:fixed;bottom:22px;right:22px;background:#2c2046;color:#fff;padding:10px 18px;border-radius:10px;font-size:12px;opacity:0;transform:translateY(70px);transition:.3s;z-index:50}
     .toast.show{opacity:1;transform:translateY(0)}
-    /* login */
     .login{min-height:100vh;display:grid;place-items:center;padding:20px}
     .login-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px;max-width:380px;width:100%}
     .login-card h2{margin:0 0 6px;font-size:18px}
     .login-card p{color:var(--muted);font-size:11px;margin:0 0 8px}
     .hidden{display:none !important}
-    .img-cell{width:64px}.img-cell img{width:60px;height:44px;object-fit:cover;border-radius:7px}
+    @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.detail-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -56,28 +75,30 @@
       <input id="adminUser" placeholder="نام کاربری" autocomplete="username" />
       <input type="password" id="adminPass" placeholder="رمز عبور" autocomplete="current-password" />
       <button class="submit-btn" id="loginBtn" style="width:100%">ورود</button>
-      <p class="meta" style="margin-top:10px">مدیر: admin/admin1234 — حسابدار: hesabdar/hesab1234</p>
+      <p class="meta" style="margin-top:10px;color:#817b91;font-size:10px">مدیر: admin/admin1234 — حسابدار: hesabdar/hesab1234</p>
     </div>
   </div>
 
   <div id="panel" class="hidden">
     <header>
       <span class="logo">پنل مدیریت <b>جهان رایانه</b></span>
-      <span class="badge" id="whoami" style="margin-right:10px"></span>
+      <span class="whoami" id="whoami"></span>
       <span class="spacer"></span>
       <a href="/" style="font-size:11px;color:var(--purple);text-decoration:none">مشاهده سایت ↗</a>
       <button class="logout-btn" id="logoutBtn">خروج</button>
     </header>
     <div class="wrap">
       <div class="tabs">
-        <button class="tab active" data-tab="orders">سفارش‌ها</button>
+        <button class="tab active" data-tab="dashboard">داشبورد</button>
+        <button class="tab" data-tab="orders">سفارش‌ها</button>
         <button class="tab" data-tab="messages">پیام‌ها</button>
         <button class="tab" data-tab="products">محصولات</button>
         <button class="tab" data-tab="users">کاربران</button>
         <button class="tab" data-tab="add">افزودن محصول</button>
       </div>
 
-      <section id="tab-orders"></section>
+      <section id="tab-dashboard"></section>
+      <section id="tab-orders" class="hidden"></section>
       <section id="tab-messages" class="hidden"></section>
       <section id="tab-products" class="hidden"></section>
       <section id="tab-users" class="hidden"></section>
@@ -114,6 +135,8 @@
     let TOKEN=localStorage.getItem('jr_admin_token')||'';
     let ROLE=localStorage.getItem('jr_admin_role')||'';
     let USERNAME=localStorage.getItem('jr_admin_user')||'';
+    let ALLORDERS=[],ALLPRODUCTS=[],DASH=null;
+    let orderFilter='all',orderSearch='',msgFilter='all';
     function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
     async function api(path,opts={}){
       const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN,...(opts.headers||{})}});
@@ -141,9 +164,7 @@
       }catch(e){toast(e.message||'ورود ناموفق')}
     }
     function applyRole(){
-      // accounting: no users tab, cannot change order status
-      const usersTab=document.querySelector('[data-tab="users"]');
-      if(ROLE!=='admin'&&usersTab)usersTab.classList.add('hidden');
+      if(ROLE!=='admin'){const t=document.querySelector('[data-tab="users"]');if(t)t.classList.add('hidden')}
       $('#whoami').textContent=USERNAME+' — '+(ROLE==='admin'?'مدیر':'حسابدار');
     }
     $('#loginBtn').addEventListener('click',()=>tryLogin($('#adminUser').value.trim(),$('#adminPass').value));
@@ -152,57 +173,150 @@
 
     document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
       document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
-      ['orders','messages','products','users','add'].forEach(id=>$('#tab-'+id).classList.toggle('hidden',t.dataset.tab!==id));
+      ['dashboard','orders','messages','products','users','add'].forEach(id=>{
+        const el=$('#tab-'+id);if(el)el.classList.toggle('hidden',t.dataset.tab!==id);
+      });
     }));
 
     const fa=n=>new Date(n).toLocaleDateString('fa-IR');
     const statusLabels={new:'جدید',contacted:'تماس گرفته شد',done:'انجام شد',canceled:'لغو شد'};
+    const payLabels={unpaid:'پرداخت نشده',paid:'پرداخت شده',failed:'پرداخت ناموفق',cash_on_delivery:'حضوری'};
+    const payClass={paid:'pb-paid',unpaid:'pb-unpaid',failed:'pb-failed',cash_on_delivery:'pb-cash'};
 
+    // ===== dashboard =====
+    async function loadDashboard(){
+      const box=$('#tab-dashboard');
+      try{
+        DASH=await api('/api/admin/stats');
+        const o=DASH.orders;
+        box.innerHTML=`
+        <div class="stats">
+          <div class="stat purple"><b>${o.total}</b><span>کل سفارش‌ها</span><i class="i-purple">${o.new_status} در انتظار تماس</i></div>
+          <div class="stat green"><b>${o.paid}</b><span>پرداخت موفق</span><i class="i-green">آنلاین پرداخت شده</i></div>
+          <div class="stat gold"><b>${o.cash}</b><span>پرداخت حضوری</span><i class="i-gold">هنگام تحویل تسویه می‌شود</i></div>
+          <div class="stat pink"><b>${DASH.users}</b><span>کاربر ثبت‌نام‌شده</span><i class="i-pink">${DASH.messages} پیام دریافتی</i></div>
+        </div>
+        <div class="card"><h3>وضعیت فروشگاه</h3>
+          <div class="detail-grid">
+            <div><b>محصولات فعال:</b> ${DASH.products} عدد</div>
+            <div><b>سفارش‌های پرداخت‌نشده:</b> ${o.unpaid} — ناموفق: ${o.failed}</div>
+            <div><b>نقش شما:</b> ${ROLE==='admin'?'مدیر (دسترسی کامل)':'حسابدار (سفارش‌ها، پیام‌ها و مدیریت محصولات)'}</div>
+            <div><b>راهنما:</b> ${ROLE==='admin'?'می‌توانید وضعیت سفارش‌ها را تغییر دهید و کاربران را ببینید.':'برای تغییر وضعیت سفارش با مدیر هماهنگ کنید.'}</div>
+          </div>
+        </div>`;
+      }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت داشبورد</div>'}
+    }
+
+    // ===== orders =====
     async function loadOrders(){
       const box=$('#tab-orders');
-      const payLabels={unpaid:'پرداخت نشده',paid:'پرداخت شده',failed:'پرداخت ناموفق',cash_on_delivery:'حضوری'};
-      const payClass={paid:'',failed:'pink','':'pink'};
       try{
-        const orders=await api('/api/admin/orders');
-        box.innerHTML=orders.length?'<div class="card"><table><tr><th>#</th><th>مشتری</th><th>تلفن</th><th>اقلام</th><th>آدرس</th><th>پرداخت</th><th>وضعیت</th><th>تاریخ</th></tr>'+
-          orders.map(o=>`<tr><td>${o.id}</td><td>${o.customer_name}<br><small class="meta">${o.note||''}</small></td><td><a href="tel:${o.phone}" style="color:var(--purple);text-decoration:none">${o.phone}</a></td><td>${o.items.map(i=>`${i.product} ×${i.qty}`).join('<br>')}</td><td style="max-width:180px;font-size:10.5px">${o.address||'—'}${o.postal_code?`<br><small class="meta">کدپستی: ${o.postal_code}</small>`:''}</td><td><span class="badge ${o.payment_status==='paid'?'':'pink'}">${payLabels[o.payment_status]||o.payment_status}</span>${o.payment_ref?`<br><small class="meta">${o.payment_ref}</small>`:''}</td><td><select data-order="${o.id}" ${ROLE!=='admin'?'disabled title="فقط مدیر"':''}>${Object.entries(statusLabels).map(([k,v])=>`<option value="${k}"${k===o.status?' selected':''}>${v}</option>`).join('')}</select></td><td class="meta">${fa(o.created_at)}</td></tr>`).join('')+'</table></div>'
-        :'<div class="card empty">هنوز سفارشی ثبت نشده است</div>';
-        box.querySelectorAll('select[data-order]').forEach(s=>s.addEventListener('change',async()=>{
-          await api('/api/admin/orders/'+s.dataset.order,{method:'PATCH',body:JSON.stringify({status:s.value})});
-          toast('وضعیت به‌روزرسانی شد ✓');
-        }));
+        ALLORDERS=await api('/api/admin/orders');
+        renderOrders();
       }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت سفارش‌ها</div>'}
     }
+    function renderOrders(){
+      const box=$('#tab-orders');
+      let list=ALLORDERS;
+      if(orderFilter!=='all')list=list.filter(o=>o.payment_status===orderFilter);
+      if(orderSearch){const q=orderSearch;list=list.filter(o=>(o.customer_name+o.phone+(o.account_name||'')).includes(q))}
+      const countBadge={paid:'پرداخت شده',unpaid:'پرداخت نشده',failed:'ناموفق',cash_on_delivery:'حضوری'};
+      box.innerHTML=`<div class="filters">
+        <button class="fchip ${orderFilter==='all'?'active':''}" data-of="all">همه (${ALLORDERS.length})</button>
+        <button class="fchip ${orderFilter==='paid'?'active':''}" data-of="paid">پرداخت‌شده</button>
+        <button class="fchip ${orderFilter==='cash_on_delivery'?'active':''}" data-of="cash_on_delivery">حضوری</button>
+        <button class="fchip ${orderFilter==='unpaid'?'active':''}" data-of="unpaid">پرداخت‌نشده</button>
+        <button class="fchip ${orderFilter==='failed'?'active':''}" data-of="failed">ناموفق</button>
+        <input class="search-in" id="orderSearch" placeholder="جستجوی نام یا موبایل..." value="${orderSearch}">
+      </div>
+      ${list.length?'<div class="card"><table><tr><th></th><th>#</th><th>مشتری</th><th>تلفن</th><th>اقلام</th><th>آدرس</th><th>پرداخت</th><th>وضعیت</th><th>تاریخ</th></tr>'+
+        list.map(o=>{
+          const idx=ALLORDERS.indexOf(o);
+          return `<tr class="main-row"><td><button class="expand-btn" data-exp="${idx}" title="جزئیات">⌄</button></td><td>${o.id}</td><td>${o.customer_name}${o.account_name&&o.account_name!==o.customer_name?`<br><small style="color:#817b91">حساب: ${o.account_name}</small>`:''}</td><td><a href="tel:${o.phone}" style="color:var(--purple);text-decoration:none">${o.phone}</a></td><td>${o.items.map(i=>`${i.product} ×${i.qty}`).join('<br>')}</td><td style="max-width:170px;font-size:10.5px">${o.address||'—'}</td><td><span class="pay-badge ${payClass[o.payment_status]||''}">${payLabels[o.payment_status]||o.payment_status}</span>${o.payment_ref?`<br><small style="color:#817b91">${o.payment_ref}</small>`:''}</td><td><select data-order="${o.id}" ${ROLE!=='admin'?'disabled title="فقط مدیر"':''}>${Object.entries(statusLabels).map(([k,v])=>`<option value="${k}"${k===o.status?' selected':''}>${v}</option>`).join('')}</select></td><td class="meta" style="color:#817b91;font-size:10px">${fa(o.created_at)}</td></tr>`+
+          `<tr class="detail-row hidden" id="detail-${idx}"><td colspan="9"><div class="detail-grid">
+            <div><b>کد پستی:</b> ${o.postal_code||'—'}</div>
+            <div><b>روش پرداخت:</b> ${o.payment_method==='online'?'درگاه اینترنتی (آزمایشی)':o.payment_method==='cash'?'حضوری':'—'}</div>
+            <div><b>یادداشت مشتری:</b> ${o.note||'—'}</div>
+            <div><b>زمان ثبت:</b> ${fa(o.created_at)}</div>
+            <div style="grid-column:1/-1"><b>جزئیات اقلام:</b> ${o.items.map(i=>`${i.product} — تعداد ${i.qty}`).join(' | ')}</div>
+          </div></td></tr>`;
+        }).join('')+'</table></div>'
+      :'<div class="card empty">سفارشی با این فیلتر یافت نشد</div>'}';
+      box.querySelectorAll('[data-of]').forEach(b=>b.addEventListener('click',()=>{orderFilter=b.dataset.of;renderOrders()}));
+      const si=box.querySelector('#orderSearch');
+      si.addEventListener('input',()=>{orderSearch=si.value.trim();clearTimeout(si._t);si._t=setTimeout(renderOrders,250)});
+      box.querySelectorAll('[data-exp]').forEach(b=>b.addEventListener('click',()=>{
+        const d=box.querySelector('#detail-'+b.dataset.exp);d.classList.toggle('hidden');
+        b.textContent=d.classList.contains('hidden')?'⌄':'⌃';
+      }));
+      box.querySelectorAll('select[data-order]:not([disabled])').forEach(s=>s.addEventListener('change',async()=>{
+        await api('/api/admin/orders/'+s.dataset.order,{method:'PATCH',body:JSON.stringify({status:s.value})});
+        const o=ALLORDERS.find(x=>x.id==s.dataset.order);if(o)o.status=s.value;
+        toast('وضعیت به‌روزرسانی شد ✓');loadDashboard();
+      }));
+    }
+
+    // ===== messages =====
     async function loadMessages(){
       const box=$('#tab-messages');
       try{
         const msgs=await api('/api/admin/messages');
-        box.innerHTML=msgs.length?msgs.map(m=>`<div class="card"><div class="row"><b style="font-size:12px">${m.name||'—'}</b><span class="badge pink">${m.contact}</span><span class="meta">${fa(m.created_at)}</span></div>${m.body?`<p style="font-size:12px;margin:8px 0 0">${m.body}</p>`:''}</div>`).join('')
-        :'<div class="card empty">پیامی ثبت نشده است</div>';
+        renderMessages(msgs);
       }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت پیام‌ها</div>'}
     }
+    function renderMessages(msgs){
+      const box=$('#tab-messages');
+      let list=msgs;
+      if(msgFilter!=='all')list=msgs.filter(m=>msgFilter==='newsletter'?(m.name==='newsletter'):(m.name!=='newsletter'));
+      box.innerHTML=`<div class="filters">
+        <button class="fchip ${msgFilter==='all'?'active':''}" data-mf="all">همه (${msgs.length})</button>
+        <button class="fchip ${msgFilter==='contact'?'active':''}" data-mf="contact">تماس با ما</button>
+        <button class="fchip ${msgFilter==='newsletter'?'active':''}" data-mf="newsletter">خبرنامه</button>
+      </div>
+      ${list.length?list.map(m=>`<div class="card"><div class="filters" style="margin-bottom:6px"><b style="font-size:12px">${m.name||'—'}</b><span class="pay-badge ${m.name==='newsletter'?'pb-cash':'pb-unpaid'}">${m.contact}</span><span style="color:#817b91;font-size:10px">${fa(m.created_at)}</span></div>${m.body?`<p style="font-size:12px;margin:6px 0 0">${m.body}</p>`:''}</div>`).join(''):'<div class="card empty">پیامی ثبت نشده است</div>'}`;
+      box.querySelectorAll('[data-mf]').forEach(b=>b.addEventListener('click',()=>{msgFilter=b.dataset.mf;renderMessages(msgs)}));
+    }
+
+    // ===== products =====
     async function loadProducts(){
       const box=$('#tab-products');
       try{
-        const rows=await api('/api/products?category=all');
-        box.innerHTML='<div class="card"><table><tr><th></th><th>نام</th><th>دسته</th><th>برند</th><th></th></tr>'+
-          rows.map(p=>`<tr><td class="img-cell"><img src="${p.image}" alt=""></td><td>${p.name}</td><td><span class="badge">${p.category_slug}</span></td><td>${p.brand||'—'}</td><td><button class="del-btn" data-del="${p.id}">حذف</button></td></tr>`).join('')+'</table></div>';
-        box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
-          if(!confirm('این محصول حذف شود؟'))return;
-          await api('/api/admin/products/'+b.dataset.del,{method:'DELETE'});
-          toast('محصول حذف شد ✓');loadProducts();
-        }));
+        ALLPRODUCTS=await api('/api/admin/products');
+        renderProducts();
       }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت محصولات</div>'}
     }
+    function renderProducts(){
+      const box=$('#tab-products');
+      box.innerHTML=`<div class="filters"><span style="font-size:11px;color:#817b91">${ALLPRODUCTS.length} محصول — حذف‌شده‌ها کم‌رنگ هستند و قابل بازیابی‌اند</span></div>
+      <div class="card" style="overflow:auto"><table><tr><th></th><th>نام</th><th>دسته</th><th>برند</th><th>مشخصات</th><th></th></tr>`+
+      ALLPRODUCTS.map(p=>{
+        const inactive=!p.is_active;
+        return `<tr class="${inactive?'inactive-row':''}"><td class="img-cell"><img src="${p.image}" alt=""></td><td>${p.name}${inactive?' <span class="pay-badge pb-failed">غیرفعال</span>':''}</td><td><span class="pay-badge" style="background:var(--lav);color:var(--purple)">${p.category_slug}</span></td><td>${p.brand||'—'}</td><td style="max-width:260px;font-size:10px;color:#817b91">${(p.specs||[]).slice(0,3).join(' · ')}</td><td>${inactive
+          ?`<button class="restore-btn" data-restore="${p.id}">فعال‌سازی</button>`
+          :`<button class="del-btn" data-del="${p.id}">حذف</button>`}</td></tr>`;
+      }).join('')+'</table></div>';
+      box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
+        if(!confirm('این محصول حذف شود؟ (قابل بازیابی است)'))return;
+        await api('/api/admin/products/'+b.dataset.del,{method:'DELETE'});
+        toast('محصول حذف شد ✓');loadProducts();
+      }));
+      box.querySelectorAll('[data-restore]').forEach(b=>b.addEventListener('click',async()=>{
+        await api('/api/admin/products/'+b.dataset.restore,{method:'PUT',body:JSON.stringify({is_active:true})});
+        toast('محصول فعال شد ✓');loadProducts();
+      }));
+    }
+
+    // ===== users =====
     async function loadUsers(){
       const box=$('#tab-users');
       try{
         const rows=await api('/api/admin/users');
-        box.innerHTML=rows.length?'<div class="card"><table><tr><th>#</th><th>نام</th><th>موبایل</th><th>ایمیل</th><th>تاریخ عضویت</th></tr>'+
-          rows.map(u=>`<tr><td>${u.id}</td><td>${u.full_name}</td><td>${u.phone}</td><td>${u.email||'—'}</td><td class="meta">${fa(u.created_at)}</td></tr>`).join('')+'</table></div>'
+        box.innerHTML=rows.length?'<div class="card"><table><tr><th>#</th><th>نام</th><th>موبایل</th><th>ایمیل</th><th>سفارش‌ها</th><th>تاریخ عضویت</th></tr>'+
+          rows.map(u=>`<tr><td>${u.id}</td><td>${u.full_name}</td><td>${u.phone}</td><td>${u.email||'—'}</td><td><span class="pay-badge pb-paid">${u.orders_count} سفارش</span></td><td style="color:#817b91;font-size:10px">${fa(u.created_at)}</td></tr>`).join('')+'</table></div>'
         :'<div class="card empty">هنوز کاربری ثبت‌نام نکرده است</div>';
       }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت کاربران</div>'}
     }
+
     $('#addProductBtn').addEventListener('click',async()=>{
       const specs=$('#p-specs').value.split('\n').map(s=>s.trim()).filter(Boolean);
       try{
@@ -213,12 +327,12 @@
         })});
         toast('محصول ثبت شد ✓');
         ['p-name','p-tag','p-image','p-desc','p-specs'].forEach(id=>$('#'+id).value='');
-        loadProducts();
-      }catch(e){toast('خطا در ثبت محصول — فیلدهای لازم را کامل کنید')}
+        loadProducts();loadDashboard();
+      }catch(e){toast(e.message||'خطا در ثبت محصول — فیلدهای لازم را کامل کنید')}
     });
 
-    function boot(){loadOrders();loadMessages();loadProducts();loadUsers()}
-    if(KEY){tryLogin(KEY)}
+    function boot(){loadDashboard();loadOrders();loadMessages();loadProducts();loadUsers()}
+    if(TOKEN){applyRole();$('#loginScreen').classList.add('hidden');$('#panel').classList.remove('hidden');boot()}
   </script>
 </body>
 </html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پیشنهاد کانفیگ هوشمند | جهان رایانه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/config.css">
+</head>
+<body>
+  <nav class="cfg-nav">
+    <a class="cfg-brand" href="index.html"><span>✦</span> جهان رایانه</a>
+    <div class="cfg-nav-links">
+      <a href="index.html">فروشگاه</a>
+      <a href="index.html#assemblies">نمونه اسمبل‌ها</a>
+      <a href="tel:03442260148">☎ ۰۳۴-۴۲۲۶۰۱۴۸</a>
+    </div>
+  </nav>
+
+  <main class="cfg-page">
+    <div class="page-tabs">
+      <button class="page-tab active" data-tab="configs">کانفیگ‌های آماده</button>
+      <button class="page-tab" data-tab="quick">کانفیگ سریع</button>
+      <button class="page-tab" data-tab="custom">پیشنهاد اختصاصی</button>
+      <button class="page-tab" data-tab="search">جستجوی قطعات</button>
+    </div>
+
+    <!-- TAB 1: ready configs -->
+    <section class="tab-panel active" id="panel-configs">
+      <div class="tab-intro">
+        <h2>کانفیگ‌های آماده</h2>
+        <p>سیستم‌های منتخب جهان رایانه؛ هر کانفیگ برای یک کاربری خاص تنظیم شده است. سفارش بدهید یا با ما مشورت کنید.</p>
+      </div>
+      <div class="config-grid" id="configsGrid"></div>
+    </section>
+
+    <!-- TAB 2: quick match -->
+    <section class="tab-panel" id="panel-quick">
+      <div class="tab-intro">
+        <h2>کانفیگ سریع</h2>
+        <p>بگویید برای چه رزولوشنی بازی یا کار می‌کنید؛ تطبیق بهترین کانفیگ موجود را با رنگ‌بندی کیفیت نشان می‌دهیم.</p>
+      </div>
+      <div class="quick-steps">
+        <div class="quick-block">
+          <h3>۱. نوع کار</h3>
+          <div class="field-grid" id="quickUsage"></div>
+        </div>
+        <div class="quick-block">
+          <h3>۲. رزولوشن هدف</h3>
+          <div class="res-grid" id="quickRes"></div>
+        </div>
+        <button class="cfg-btn primary" id="quickMatchBtn">تطبیق کانفیگ</button>
+      </div>
+      <div id="quickResult"></div>
+    </section>
+
+    <!-- TAB 3: custom wizard -->
+    <section class="tab-panel" id="panel-custom">
+      <div class="tab-intro">
+        <h2>پیشنهاد اختصاصی</h2>
+        <p>نوع کار و بودجه دقیق خود را بگویید؛ بهترین گزینه‌های موجود در فروشگاه برایتان پیشنهاد می‌دهیم.</p>
+      </div>
+      <div class="wizard">
+        <div class="wiz-progress"><i id="wizBar"></i></div>
+        <div class="wiz-step" data-step="1">
+          <h3 class="wiz-title">چه نوع کاری انجام می‌دهید؟</h3>
+          <div class="field-grid" id="wizUsage"></div>
+          <div class="wiz-nav"><span></span><button class="cfg-btn primary" data-next="2">مرحله بعد ←</button></div>
+        </div>
+        <div class="wiz-step hidden" data-step="2">
+          <h3 class="wiz-title">بودجه شما حدوداً چقدر است؟</h3>
+          <div class="field-grid" id="wizBudget"></div>
+          <div class="wiz-nav"><button class="cfg-btn ghost" data-prev="1">→ مرحله قبل</button><button class="cfg-btn primary" data-next="3">مشاهده پیشنهاد ←</button></div>
+        </div>
+        <div class="wiz-step hidden" data-step="3">
+          <h3 class="wiz-title">پیشنهاد ما برای شما</h3>
+          <div id="wizResult"></div>
+          <div class="wiz-nav"><button class="cfg-btn ghost" data-prev="2">→ تغییر بودجه</button><button class="cfg-btn primary" id="wizRestart">شروع دوباره</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: parts search -->
+    <section class="tab-panel" id="panel-search">
+      <div class="tab-intro">
+        <h2>جستجوی قطعات</h2>
+        <p>نام قطعه یا مدل را بنویسید؛ مثلاً 3050 یا 14400 یا Victus.</p>
+      </div>
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="partsSearch" type="search" placeholder="جستجوی محصول، مثلاً 3050" autocomplete="off">
+      </div>
+      <div class="search-cats" id="searchCats"></div>
+      <div class="search-count" id="searchCount"></div>
+      <div class="search-results" id="searchResults"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="assets/js/config.js"></script>
+</body>
+</html>
