@@ -94,6 +94,7 @@
         <button class="tab" data-tab="messages">پیام‌ها</button>
         <button class="tab" data-tab="products">محصولات</button>
         <button class="tab" data-tab="users">کاربران</button>
+        <button class="tab" data-tab="content">محتوای سایت</button>
         <button class="tab" data-tab="add">افزودن محصول</button>
       </div>
 
@@ -102,6 +103,7 @@
       <section id="tab-messages" class="hidden"></section>
       <section id="tab-products" class="hidden"></section>
       <section id="tab-users" class="hidden"></section>
+      <section id="tab-content" class="hidden"></section>
 
       <section id="tab-add" class="hidden">
         <div class="card">
@@ -173,7 +175,7 @@
 
     document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
       document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
-      ['dashboard','orders','messages','products','users','add'].forEach(id=>{
+      ['dashboard','orders','messages','products','users','content','add'].forEach(id=>{
         const el=$('#tab-'+id);if(el)el.classList.toggle('hidden',t.dataset.tab!==id);
       });
     }));
@@ -241,7 +243,7 @@
             <div style="grid-column:1/-1"><b>جزئیات اقلام:</b> ${o.items.map(i=>`${i.product} — تعداد ${i.qty}`).join(' | ')}</div>
           </div></td></tr>`;
         }).join('')+'</table></div>'
-      :'<div class="card empty">سفارشی با این فیلتر یافت نشد</div>'}';
+      :'<div class="card empty">سفارشی با این فیلتر یافت نشد</div>'}`;
       box.querySelectorAll('[data-of]').forEach(b=>b.addEventListener('click',()=>{orderFilter=b.dataset.of;renderOrders()}));
       const si=box.querySelector('#orderSearch');
       si.addEventListener('input',()=>{orderSearch=si.value.trim();clearTimeout(si._t);si._t=setTimeout(renderOrders,250)});
@@ -331,7 +333,78 @@
       }catch(e){toast(e.message||'خطا در ثبت محصول — فیلدهای لازم را کامل کنید')}
     });
 
-    function boot(){loadDashboard();loadOrders();loadMessages();loadProducts();loadUsers()}
+    // ===== site content (hero slides + subcategories) =====
+    let MENUDATA=null,HERO=null;
+    async function loadContent(){
+      const box=$('#tab-content');
+      try{
+        [MENUDATA,HERO]=await Promise.all([api('/api/menu'),api('/api/content')]);
+        if(!Array.isArray(HERO.hero_slides))HERO.hero_slides=[];
+        renderContent();
+      }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت محتوای سایت</div>'}
+    }
+    const grads=['g-purple','g-pink','g-navy'];
+    function renderContent(){
+      const box=$('#tab-content');
+      const slides=HERO.hero_slides;
+      box.innerHTML=`
+        <div class="card"><h3>اسلایدهای صفحه اصلی (Hero)</h3>
+          ${slides.map((s,i)=>`<div class="card" style="background:#fbfaff">
+            <div class="row">
+              <div style="flex:1"><label>برچسب بالا</label><input data-h="${i}" data-f="tag" value="${(s.tag||'').replace(/"/g,'&quot;')}"></div>
+              <div style="flex:1"><label>گرادیان</label><select data-h="${i}" data-f="grad">${grads.map(g=>`<option value="${g}"${s.grad===g?' selected':''}>${g}</option>`).join('')}</select></div>
+              <div style="flex:1"><label>آیکون/اموجی</label><input data-h="${i}" data-f="art" value="${(s.art||'').replace(/"/g,'&quot;')}"></div>
+            </div>
+            <label>تیتر (برای دو خط از &lt;br&gt; استفاده کنید)</label><input data-h="${i}" data-f="title" value="${(s.title||'').replace(/"/g,'&quot;').replace(/<br>/g,'&lt;br&gt;')}">
+            <label>متن</label><input data-h="${i}" data-f="text" value="${(s.text||'').replace(/"/g,'&quot;')}">
+            <div class="row">
+              <div style="flex:1"><label>متن دکمه</label><input data-h="${i}" data-f="btn" value="${(s.btn||'').replace(/"/g,'&quot;')}"></div>
+              <div style="flex:2"><label>لینک دکمه</label><input data-h="${i}" data-f="link" value="${(s.link||'').replace(/"/g,'&quot;')}"></div>
+            </div>
+          </div>`).join('')}
+          <button class="submit-btn" id="saveHero">ذخیره اسلایدها</button>
+        </div>
+        <div class="card"><h3>زیرشاخه‌های دسته‌بندی‌ها (منوی سایت)</h3>
+          ${(MENUDATA.categories||[]).map(c=>`
+            <div style="margin-bottom:14px">
+              <b style="font-size:12px;color:var(--purple)">${c.label}</b>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+                ${(c.subs||[]).map(s=>`<span style="background:var(--lav);border-radius:9px;padding:4px 10px;font-size:11px">${s.name} <button data-delsub="${s.id}" style="border:0;background:none;color:var(--red);cursor:pointer;font-family:inherit;font-size:11px">✕</button></span>`).join('')||'<small style="color:#817b91;font-size:10.5px">زیرشاخه‌ای ندارد</small>'}
+              </div>
+              <div class="row" style="margin-top:8px" data-addsub="${c.slug}">
+                <input data-newname="${c.slug}" placeholder="نام زیرشاخه جدید" style="flex:1;max-width:240px">
+                <input data-newsearch="${c.slug}" placeholder="کلمه فیلتر (اختیاری)" style="flex:1;max-width:200px">
+                <button class="restore-btn" data-addbtn="${c.slug}">+ افزودن</button>
+              </div>
+            </div>`).join('')}
+        </div>`;
+      $('#saveHero').addEventListener('click',async()=>{
+        const out=[];
+        HERO.hero_slides.forEach((s,i)=>{
+          const g=f=>{const el=document.querySelector(`[data-h="${i}"][data-f="${f}"]`);return el?(f==='title'?el.value.replace(/&lt;br&gt;/g,'<br>'):el.value.trim()):s[f]};
+          out.push({tag:g('tag'),title:g('title'),text:g('text'),btn:g('btn'),link:g('link'),grad:g('grad'),art:g('art')});
+        });
+        try{await api('/api/admin/content/hero_slides',{method:'PUT',body:JSON.stringify({value:out})});HERO.hero_slides=out;toast('اسلایدها ذخیره شد ✓')}
+        catch(e){toast(e.message||'خطا در ذخیره')}
+      });
+      box.querySelectorAll('[data-delsub]').forEach(b=>b.addEventListener('click',async()=>{
+        if(!confirm('این زیرشاخه حذف شود؟'))return;
+        await api('/api/admin/subcategories/'+b.dataset.delsub,{method:'DELETE'});
+        toast('حذف شد ✓');loadContent();
+      }));
+      box.querySelectorAll('[data-addbtn]').forEach(b=>b.addEventListener('click',async()=>{
+        const slug=b.dataset.addbtn;
+        const name=box.querySelector(`[data-newname="${slug}"]`).value.trim();
+        const search=box.querySelector(`[data-newsearch="${slug}"]`).value.trim();
+        if(!name)return toast('نام زیرشاخه را بنویسید');
+        try{
+          await api('/api/admin/subcategories',{method:'POST',body:JSON.stringify({category_slug:slug,name,search:search||null})});
+          toast('زیرشاخه اضافه شد ✓');loadContent();
+        }catch(e){toast(e.message||'خطا')}
+      }));
+    }
+
+    function boot(){loadDashboard();loadOrders();loadMessages();loadProducts();loadUsers();loadContent()}
     if(TOKEN){applyRole();$('#loginScreen').classList.add('hidden');$('#panel').classList.remove('hidden');boot()}
   </script>
 </body>

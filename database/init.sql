@@ -87,6 +87,40 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- ============ Subcategories (exo-style menu) ============
+CREATE TABLE IF NOT EXISTS subcategories (
+  id SERIAL PRIMARY KEY,
+  category_slug TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  search TEXT,                      -- optional keyword used to filter products
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
+-- ============ Editable site content (CMS) ============
+CREATE TABLE IF NOT EXISTS site_content (
+  key TEXT PRIMARY KEY,
+  value JSONB NOT NULL
+);
+
+INSERT INTO subcategories (category_slug, name, search, sort) VALUES
+  ('laptop', 'گیمینگ', 'گیمینگ', 1),
+  ('laptop', 'طراحی و رندر', 'Creator', 2),
+  ('laptop', 'اداری و خانگی', 'Victus', 3),
+  ('accessory', 'کیبورد و ماوس', NULL, 1),
+  ('accessory', 'هدفون و هدست', NULL, 2),
+  ('accessory', 'کیف و کوله', NULL, 3),
+  ('office', 'سیستم‌های آماده', 'TUF', 1),
+  ('office', 'پرینتر و اداری', NULL, 2)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO site_content (key, value) VALUES
+  ('hero_slides', '[
+    {"tag":"جدیدترین تجهیزات ۱۴۰۵","title":"تکنولوژی که<br>با شما رشد می‌کند","text":"با مشاوره تخصصی، ضمانت اصالت و ارسال سریع به سراسر کشور","btn":"مشاهده محصولات","link":"#offers","grad":"g-purple","art":"💻"},
+    {"tag":"فرصت محدود","title":"پیشنهادهای<br>شگفت‌انگیز امروز","text":"تخفیف‌های ویژه روی منتخب لپ‌تاپ‌ها و سیستم‌های گیمینگ","btn":"دیدن تخفیف‌ها","link":"#offers","grad":"g-pink","art":"🔥"},
+    {"tag":"مشاوره هوشمند","title":"کانفیگ مناسب<br>شما را انتخاب کنید","text":"کار و بودجه‌تان را بگویید؛ بهترین گزینه‌های موجود را پیشنهاد می‌دهیم","btn":"شروع پیشنهاد هوشمند","link":"config.html","grad":"g-navy","art":"✨"}
+  ]'::jsonb)
+ON CONFLICT (key) DO NOTHING;
+
 -- ============ Contact / newsletter ============
 CREATE TABLE IF NOT EXISTS messages (
   id SERIAL PRIMARY KEY,

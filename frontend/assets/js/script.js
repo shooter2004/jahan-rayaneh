@@ -1,4 +1,14 @@
 ﻿// ===== Data (fallback = same content as the database seed) =====
+const DEFAULT_SUBS={
+ laptop:[{name:'گیمینگ',search:'گیمینگ'},{name:'طراحی و رندر',search:'Creator'},{name:'اداری و خانگی',search:'Victus'}],
+ accessory:[{name:'کیبورد و ماوس',search:''},{name:'هدفون و هدست',search:''},{name:'کیف و کوله',search:''}],
+ office:[{name:'سیستم‌های آماده',search:'TUF'},{name:'پرینتر و اداری',search:''}]
+};
+const DEFAULT_HERO=[
+ {tag:'جدیدترین تجهیزات ۱۴۰۵',title:'تکنولوژی که<br>با شما رشد می‌کند',text:'با مشاوره تخصصی، ضمانت اصالت و ارسال سریع به سراسر کشور',btn:'مشاهده محصولات',link:'#offers',grad:'g-purple',art:'💻'},
+ {tag:'فرصت محدود',title:'پیشنهادهای<br>شگفت‌انگیز امروز',text:'تخفیف‌های ویژه روی منتخب لپ‌تاپ‌ها و سیستم‌های گیمینگ',btn:'دیدن تخفیف‌ها',link:'#offers',grad:'g-pink',art:'🔥'},
+ {tag:'مشاوره هوشمند',title:'کانفیگ مناسب<br>شما را انتخاب کنید',text:'کار و بودجه‌تان را بگویید؛ بهترین گزینه‌های موجود را پیشنهاد می‌دهیم',btn:'شروع پیشنهاد هوشمند',link:'config.html',grad:'g-navy',art:'✨'}
+];
 const DEFAULT_CATEGORIES=[
  {slug:'all',label:'همه محصولات'},
  {slug:'laptop',label:'لپ‌تاپ'},
@@ -145,7 +155,7 @@ document.querySelector('#checkoutBtn').addEventListener('click',()=>{
 const grid=document.querySelector('#productGrid');
 const filterBar=document.querySelector('#filterBar');
 const brandBar=document.querySelector('#brandBar');
-let activeCat='all',activeBrand=null;
+let activeCat='all',activeBrand=null,activeSearch='';
 
 filterBar.innerHTML=categories.map(c=>`<button class="filter-chip${c.slug==='all'?' active':''}" data-cat="${c.slug}">${c.label}</button>`).join('');
 brandBar.innerHTML=brands.map(b=>`<button class="brand-chip" data-brand="${b}">${b}</button>`).join('');
@@ -154,7 +164,8 @@ function renderProducts(){
   const items=products.map((p,i)=>({p,i})).filter(({p})=>{
     const catOk=activeCat==='all'||p.category===activeCat;
     const brandOk=activeCat!=='laptop'||!activeBrand||p.brand===activeBrand;
-    return catOk&&brandOk;
+    const searchOk=!activeSearch||(p.name+' '+(p.desc||'')).includes(activeSearch);
+    return catOk&&brandOk&&searchOk;
   });
   grid.innerHTML=items.length?items.map(({p,i})=>`<article class="product-card"><span class="badge">${p.tag}</span>${p.brand?`<span class="brand-tag">${p.brand}</span>`:''}<div class="product-image" data-index="${i}" title="مشاهده جزئیات و مشخصات"><img src="${p.image}" alt="${p.name}" loading="lazy"><span class="zoom-hint">🔎</span></div><h3 class="product-title" data-index="${i}">${p.name}</h3><p class="product-desc">${p.desc}</p><div class="product-meta"><div><small class="price-note">برای استعلام قیمت تماس بگیرید</small></div><button class="add-btn" data-name="${p.name}" data-pid="${p.id||''}" aria-label="افزودن ${p.name}">+</button></div></article>`).join('')
   :'<p class="empty-note">محصولی در این دسته موجود نیست — برای سفارش با ما تماس بگیرید</p>';
@@ -228,8 +239,8 @@ function initSmartConfig(){
     res.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
 }
-function setFilter(cat,brand){
-  activeCat=cat;activeBrand=brand;
+function setFilter(cat,brand,search){
+  activeCat=cat;activeBrand=brand;activeSearch=search||'';
   filterBar.querySelectorAll('.filter-chip').forEach(c=>c.classList.toggle('active',c.dataset.cat===activeCat));
   brandBar.style.display=activeCat==='laptop'?'flex':'none';
   brandBar.querySelectorAll('.brand-chip').forEach(c=>c.classList.toggle('active',c.dataset.brand===activeBrand));
@@ -237,11 +248,11 @@ function setFilter(cat,brand){
 }
 filterBar.addEventListener('click',e=>{
   const chip=e.target.closest('.filter-chip');if(!chip)return;
-  setFilter(chip.dataset.cat,null);
+  setFilter(chip.dataset.cat,null,'');
 });
 brandBar.addEventListener('click',e=>{
   const chip=e.target.closest('.brand-chip');if(!chip)return;
-  setFilter('laptop',activeBrand===chip.dataset.brand?null:chip.dataset.brand);
+  setFilter('laptop',activeBrand===chip.dataset.brand?null:chip.dataset.brand,'');
 });
 
 // ===== Lightbox: large product view with specs =====
@@ -269,12 +280,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox()});
 // ===== Header, cart, misc =====
 document.querySelector('#categoryToggle').addEventListener('click',()=>document.querySelector('#categoryMenu').classList.toggle('active'));
 document.addEventListener('click',e=>{if(!e.target.closest('#categoryToggle')&&!e.target.closest('#categoryMenu'))document.querySelector('#categoryMenu').classList.remove('active')});
-document.querySelector('#categoryMenu').addEventListener('click',e=>{
-  const item=e.target.closest('[data-cat]');if(!item)return;
-  setFilter(item.dataset.cat,item.dataset.brand||null);
-  document.querySelector('#categoryMenu').classList.remove('active');
-  document.querySelector('#offers').scrollIntoView({behavior:'smooth'});
-});
 document.querySelector('#searchInput').addEventListener('input',e=>{const q=e.target.value.trim();document.querySelectorAll('.product-card').forEach(card=>card.style.display=!q||card.textContent.includes(q)?'block':'none')});
 
 // Newsletter -> saved in the database (messages table)
@@ -290,7 +295,7 @@ if(newsletter){
   });
 }
 
-function bootUI(){renderProducts();refreshUser();initSmartConfig();initStaticCTAs();initLionHeader()}
+function bootUI(){renderProducts();refreshUser();initSmartConfig();initStaticCTAs();initLionHeader();initContentMenus()}
 loadData().then(bootUI);
 
 // ===== Lion-style header & hero behavior =====
@@ -329,4 +334,47 @@ function initLionHeader(){
     else if(a==='cart')document.querySelector('#cartBtn').click();
     else window.scrollTo({top:0,behavior:'smooth'});
   }));
+}
+
+// ===== exo-style mega menu + hero slides from database (CMS) =====
+async function initContentMenus(){
+  // hero slides
+  let hero=DEFAULT_HERO;
+  try{
+    const r=await fetch('/api/content');
+    if(r.ok){const c=await r.json();if(Array.isArray(c.hero_slides)&&c.hero_slides.length)hero=c.hero_slides}
+  }catch(_e){}
+  const slidesBox=document.querySelector('.lr-slides');
+  if(slidesBox){
+    slidesBox.innerHTML=hero.map((s,i)=>`
+      <div class="lr-slide ${s.grad||'g-purple'}${i===0?' active':''}">
+        <div class="lr-slide-copy"><span class="lr-slide-tag">${s.tag||''}</span><h2>${s.title||''}</h2><p>${s.text||''}</p><a href="${s.link||'#offers'}" class="lr-slide-btn">${s.btn||'مشاهده'} <span>←</span></a></div>
+        <div class="lr-slide-art">${s.art||'✦'}</div>
+      </div>`).join('');
+  }
+  // menu: categories with subs
+  let menuCats=Object.entries(DEFAULT_SUBS).map(([slug,subs])=>({slug,subs}));
+  let menuBrands=DEFAULT_BRANDS;
+  try{
+    const r=await fetch('/api/menu');
+    if(r.ok){const m=await r.json();if(m.categories&&m.categories.length)menuCats=m.categories;if(m.brands&&m.brands.length)menuBrands=m.brands}
+  }catch(_e){}
+  const mega=document.querySelector('#categoryMenu');
+  if(mega){
+    const labels={laptop:'لپ‌تاپ',accessory:'لوازم جانبی',office:'ماشین‌های اداری'};
+    const cols=menuCats.map(c=>`
+      <div class="lm-col"><h4>${c.label||labels[c.slug]||c.slug}</h4>
+        <a href="#offers" data-cat="${c.slug}" data-search="">همه ${(c.label||labels[c.slug]||'')}</a>
+        ${(c.subs||[]).map(s=>`<a href="#offers" data-cat="${c.slug}" data-search="${s.search||''}" data-sub="${s.name}">${s.name}</a>`).join('')}
+      </div>`).join('');
+    const brandCol=menuCats.some(c=>c.slug==='laptop')?`
+      <div class="lm-col"><h4>برند لپ‌تاپ</h4><div class="sub-brands lm-brands">${menuBrands.map(b=>`<button data-cat="laptop" data-brand="${b}" data-search="">${b}</button>`).join('')}</div></div>`:'';
+    mega.innerHTML=cols+brandCol+`
+      <div class="lm-col"><h4>دسترسی سریع</h4>
+        <a href="#assemblies">نمونه اسمبل‌ها</a>
+        <a href="config.html">پیشنهاد کانفیگ هوشمند</a>
+        <a href="#offers">پیشنهاد شگفت‌انگیز</a>
+        <a href="#blog">مجله جهان رایانه</a>
+      </div>`;
+  }
 }

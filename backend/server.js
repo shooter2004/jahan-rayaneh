@@ -251,6 +251,49 @@ app.post('/api/orders/:id/pay', requireAuth, async (req, res) => {
   res.json({ order_id: rows[0].id, payment_status: rows[0].payment_status, payment_ref: rows[0].payment_ref });
 });
 
+// ---------- public menu (categories + subs + brands) ----------
+app.get('/api/menu', async (_req, res) => {
+  const cats = await pool.query('SELECT slug, label FROM categories WHERE slug <> $1 ORDER BY id', ['all']);
+  const subs = await pool.query('SELECT id, category_slug, name, search FROM subcategories ORDER BY category_slug, sort, id');
+  const brands = await pool.query('SELECT name FROM brands ORDER BY id');
+  res.json({
+    categories: cats.rows.map(c => ({ ...c, subs: subs.rows.filter(s => s.category_slug === c.slug) })),
+    brands: brands.rows.map(b => b.name)
+  });
+});
+
+// ---------- public editable site content ----------
+app.get('/api/content', async (_req, res) => {
+  const { rows } = await pool.query('SELECT key, value FROM site_content');
+  res.json(Object.fromEntries(rows.map(r => [r.key, r.value])));
+});
+
+// ---------- admin: subcategories CRUD (admin + accounting) ----------
+app.post('/api/admin/subcategories', requireAdmin, async (req, res) => {
+  const { category_slug, name, search } = req.body || {};
+  if (!category_slug || !name) return res.status(400).json({ error: 'category_slug and name are required' });
+  const { rows } = await pool.query(
+    'INSERT INTO subcategories (category_slug, name, search) VALUES ($1,$2,$3) RETURNING *',
+    [category_slug, name.trim(), search ? search.trim() : null]);
+  res.status(201).json(rows[0]);
+});
+app.delete('/api/admin/subcategories/:id', requireAdmin, async (req, res) => {
+  const { rows } = await pool.query('DELETE FROM subcategories WHERE id = $1 RETURNING id', [req.params.id]);
+  if (!rows[0]) return res.status(404).json({ error: 'not found' });
+  res.json({ deleted: rows[0].id });
+});
+
+// ---------- admin: editable site content ----------
+app.put('/api/admin/content/:key', requireAdmin, async (req, res) => {
+  const allowed = ['hero_slides'];
+  if (!allowed.includes(req.params.key)) return res.status(400).json({ error: 'unknown content key' });
+  const { rows } = await pool.query(
+    `INSERT INTO site_content (key, value) VALUES ($1,$2)
+     ON CONFLICT (key) DO UPDATE SET value = $2 RETURNING key, value`,
+    [req.params.key, JSON.stringify(req.body?.value ?? null)]);
+  res.json(rows[0]);
+});
+
 // ---------- public catalog ----------
 app.get('/api/categories', async (_req, res) => {
   const { rows } = await pool.query('SELECT slug, label FROM categories ORDER BY id');
