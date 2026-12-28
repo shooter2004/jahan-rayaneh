@@ -310,7 +310,15 @@ function initLionHeader(){
     arm();
   }
   const trig=document.querySelector('#categoryToggle'),mega=document.querySelector('#categoryMenu');
-  if(trig&&mega)setInterval(()=>trig.classList.toggle('open',mega.classList.contains('active')),150);
+  if(trig&&mega){
+    // exo-style: mega opens on hover (desktop) and on click
+    const openM=()=>mega.classList.add('active');
+    const closeM=()=>mega.classList.remove('active');
+    [trig,mega].forEach(el=>{
+      el.addEventListener('mouseenter',openM);
+      el.addEventListener('mouseleave',closeM);
+    });
+  }
   const header=document.querySelector('.site-header');
   window.addEventListener('scroll',()=>{if(header)header.classList.toggle('scrolled',window.scrollY>96)},{passive:true});
   document.querySelectorAll('[data-mnav]').forEach(b=>b.addEventListener('click',()=>{
