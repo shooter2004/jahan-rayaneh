@@ -198,6 +198,15 @@ const SMART_RULES={
  editing:{eco:[1],mid:[3],high:[3,4]}
 };
 let smartUsage=null,smartBudget=null;
+function initStaticCTAs(){
+  // category tiles (fafa-style) -> apply filter and jump to the products
+  document.querySelectorAll('.category-tiles button').forEach(b=>b.addEventListener('click',()=>{
+    setFilter(b.dataset.cat,b.dataset.brand||null);
+    document.querySelector('#offers').scrollIntoView({behavior:'smooth'});
+  }));
+  // sample assembly CTAs -> add to basket
+  document.querySelectorAll('.asm-cta').forEach(b=>b.addEventListener('click',()=>addToBasket(Number(b.dataset.spid),b.dataset.sname)));
+}
 function initSmartConfig(){
   const box=document.querySelector('#smart-config');if(!box)return;
   document.querySelector('#usageChips').innerHTML=SMART_USAGE.map(u=>`<button class="smart-chip" data-u="${u.id}">${u.label}</button>`).join('');
@@ -281,5 +290,5 @@ if(newsletter){
   });
 }
 
-function bootUI(){renderProducts();refreshUser();initSmartConfig()}
+function bootUI(){renderProducts();refreshUser();initSmartConfig();initStaticCTAs()}
 loadData().then(bootUI);

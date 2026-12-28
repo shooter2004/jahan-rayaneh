@@ -23,7 +23,7 @@
     </div>
     <nav class="main-nav container">
       <button class="category-button" id="categoryToggle">☰ <strong>دسته‌بندی کالاها</strong></button>
-      <div class="nav-links"><a href="#products">محصولات</a><a href="#offers">پیشنهاد ویژه</a><a href="#services">خدمات ما</a><a href="#blog">مجله جهان رایانه</a></div>
+      <div class="nav-links"><a href="#products">محصولات</a><a href="#offers">پیشنهاد ویژه</a><a href="#assemblies">نمونه اسمبل‌ها</a><a href="#smart-config">پیشنهاد کانفیگ هوشمند</a><a href="#services">خدمات ما</a></div>
       <a class="support-link" href="tel:03442260148">☎ ۰۳۴-۴۲۲۶۰۱۴۸</a>
     </nav>
     <div class="category-menu container" id="categoryMenu"><a href="#offers" data-cat="laptop">لپ‌تاپ <span>‹</span></a><div class="sub-brands"><button data-cat="laptop" data-brand="ASUS">ASUS</button><button data-cat="laptop" data-brand="LENOVO">LENOVO</button><button data-cat="laptop" data-brand="HP">HP</button><button data-cat="laptop" data-brand="MSI">MSI</button></div><a href="#offers" data-cat="accessory">جانبی</a><a href="#offers" data-cat="office">ماشین‌های اداری</a></div>
@@ -52,7 +52,42 @@
       </div>
     </section>
 
-    <section class="section deals" id="offers"><div class="container"><div class="section-heading"><div><div class="eyebrow">منتخب سردبیر</div><h2>پیشنهادهای امروز</h2></div><div class="deal-timer"><small>زمان باقی‌مانده</small><b>۰۴ : ۱۲ : ۳۶</b></div></div><div class="filter-bar" id="filterBar"></div><div class="brand-bar" id="brandBar" style="display:none"></div><div class="products-grid" id="productGrid"></div></div></section>
+    <section class="category-tiles container">
+      <button data-cat="all"><span>🛒</span><b>همه محصولات</b></button>
+      <button data-cat="laptop"><span>💻</span><b>لپ‌تاپ</b></button>
+      <button data-cat="accessory"><span>🖱️</span><b>لوازم جانبی</b></button>
+      <button data-cat="office"><span>🖨️</span><b>ماشین‌های اداری</b></button>
+      <button data-cat="laptop" data-brand="HP"><span>🔴</span><b>HP</b></button>
+      <button data-cat="laptop" data-brand="LENOVO"><span>🔵</span><b>LENOVO</b></button>
+      <button data-cat="laptop" data-brand="ASUS"><span>⚫</span><b>ASUS</b></button>
+      <button data-cat="laptop" data-brand="MSI"><span>🐉</span><b>MSI</b></button>
+    </section>
+
+    <section class="section container" id="assemblies">
+      <div class="section-heading"><div><div class="eyebrow">نمونه کارهای ما</div><h2>نمونه اسمبل‌ها</h2></div><a href="#smart-config">اسمبل اختصاصی خودت را بساز <span>←</span></a></div>
+      <div class="assembly-grid">
+        <article class="assembly-card">
+          <div class="asm-img"><img src="assets/images/product-4.jpg" alt="اسمبل گیمینگ TUF" loading="lazy"><span class="asm-badge">گیمینگ 🎮</span></div>
+          <h3>سیستم گیمینگ TUF Gaming</h3>
+          <p>کیس گیمینگ TUF · نورپردازی RGB · همراه با مانیتور</p>
+          <button class="asm-cta" data-spid="4" data-sname="سیستم گیمینگ آماده TUF Gaming">سفارش این اسمبل</button>
+        </article>
+        <article class="assembly-card">
+          <div class="asm-img"><img src="assets/images/product-3.jpg" alt="اسمبل طراحی ASUS Creator" loading="lazy"><span class="asm-badge">طراحی و رندر 🎨</span></div>
+          <h3>ورک‌استیشن طراحی و رندر</h3>
+          <p>پایه ASUS Creator Q · OLED · مناسب 3D Max و Photoshop</p>
+          <button class="asm-cta" data-spid="3" data-sname="لپ‌تاپ طراحی ASUS Creator Q Q530VJ">سفارش این اسمبل</button>
+        </article>
+        <article class="assembly-card">
+          <div class="asm-img"><img src="assets/images/product-1.jpg" alt="اسمبل اداری HP Victus" loading="lazy"><span class="asm-badge">اداری و خانگی 🏢</span></div>
+          <h3>کامپیوتر اداری خانگی</h3>
+          <p>پایه HP Victus 15 · سریع و بی‌صدا · مناسب کار روزمره</p>
+          <button class="asm-cta" data-spid="1" data-sname="لپ‌تاپ گیمینگ HP Victus 15">سفارش این اسمبل</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="section deals" id="offers"><div class="container"><div class="section-heading amazing"><div><h2>🔥 پیشنهاد شگفت‌انگیز</h2></div><div class="deal-timer"><small>زمان باقی‌مانده</small><b>۰۴ : ۱۲ : ۳۶</b></div></div><div class="filter-bar" id="filterBar"></div><div class="brand-bar" id="brandBar" style="display:none"></div><div class="products-grid" id="productGrid"></div></div></section>
 
     <section class="promo container"><div><div class="eyebrow">ساخت سیستم اختصاصی</div><h2>سیستمی که<br><em>برای شما ساخته شده.</em></h2><p>با کمک کارشناسان ما، بهترین ترکیب قطعات را متناسب با نیاز و بودجه‌تان انتخاب کنید.</p><a class="primary-btn" href="mailto:hello@jahanrayaneh.ir">مشاوره رایگان <span>←</span></a></div><div class="pc-art"><div class="pc-case"><i></i><i></i><i></i></div><div class="pc-glow"></div></div></section>
 
