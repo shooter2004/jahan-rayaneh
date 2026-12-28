@@ -309,6 +309,8 @@ function initLionHeader(){
     slider.addEventListener('mouseleave',arm);
     arm();
   }
+  const trig=document.querySelector('#categoryToggle'),mega=document.querySelector('#categoryMenu');
+  if(trig&&mega)setInterval(()=>trig.classList.toggle('open',mega.classList.contains('active')),150);
   const header=document.querySelector('.site-header');
   window.addEventListener('scroll',()=>{if(header)header.classList.toggle('scrolled',window.scrollY>96)},{passive:true});
   document.querySelectorAll('[data-mnav]').forEach(b=>b.addEventListener('click',()=>{
