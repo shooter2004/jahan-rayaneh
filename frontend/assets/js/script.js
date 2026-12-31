@@ -33,7 +33,7 @@ async function loadData(){
     const rows=await res.json();
     if(Array.isArray(rows) && rows.length){
       products=rows.map(r=>({id:r.id,name:r.name,tag:r.tag||'',category:r.category_slug,brand:r.brand||null,
-        image:r.image,desc:r.short_desc,config:r.specs||[]}));
+        image:r.main_image||r.image,images:r.images||[],desc:r.short_desc,config:r.specs||[]}));
     }
   }catch(_e){/* keep fallback data */}
 }
@@ -263,10 +263,14 @@ const lbBadge=lightbox.querySelector('.lb-badge');
 const lbSpecs=lightbox.querySelector('.lb-specs');
 function openLightbox(i){
   const p=products[i];if(!p)return;
-  lbImg.src=p.image;lbImg.alt=p.name;
+  const imgs=(p.images&&p.images.length)?p.images.map(g=>g.url):[p.image];
+  let cur=0;
+  lbImg.src=imgs[0];lbImg.alt=p.name;
   lbTitle.textContent=p.name;
   lbBadge.textContent=p.tag||'';
-  lbSpecs.innerHTML=p.config.map(s=>`<li>${s}</li>`).join('');
+  lbSpecs.innerHTML=p.config.map(s=>`<li>${s}</li>`).join('')+(imgs.length>1?`<li style="border:0"><div style="display:flex;gap:6px;margin-top:6px" id="lbThumbs">${imgs.map((u,k)=>`<img src="${u}" data-lb="${k}" style="width:44px;height:34px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid ${k===0?'var(--purple)':'transparent'}">`).join('')}</div></li>`:'');
+  const thumbs=lightbox.querySelector('#lbThumbs');
+  if(thumbs)thumbs.querySelectorAll('img').forEach(t=>t.addEventListener('click',()=>{cur=Number(t.dataset.lb);lbImg.src=imgs[cur];thumbs.querySelectorAll('img').forEach(x=>x.style.borderColor=x===t?'var(--purple)':'transparent')}));
   lightbox.classList.add('open');
   document.body.style.overflow='hidden';
 }

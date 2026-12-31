@@ -1,6 +1,9 @@
-const express = require('express');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const express = require('express');
 const { Pool } = require('pg');
+const studio = require('./mediastudio');
 
 const app = express();
 app.use(express.json());
@@ -268,6 +271,115 @@ app.get('/api/content', async (_req, res) => {
   res.json(Object.fromEntries(rows.map(r => [r.key, r.value])));
 });
 
+// ---------- Smart Product Image Studio (admin + accounting) ----------
+app.post('/api/admin/image-search', requireAdmin, async (req, res) => {
+  try {
+    const { q } = req.body || {};
+    if (!q) return res.status(400).json({ error: 'q is required' });
+    const results = await studio.searchImages(q);
+    res.json({ results: results.slice(0, 15) });
+  } catch (e) {
+    if (/openverse|HTTP 4/.test(e.message) && !process.env.GOOGLE_API_KEY) {
+      return res.status(503).json({ error: 'سرویس جستجوی تصویر موقتاً در دسترس نیست — دوباره تلاش کنید یا تصویر را دستی آپلود کنید' });
+    }
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post('/api/admin/gallery/generate', requireAdmin, async (req, res) => {
+  const { name, brand, category, specs, product_id } = req.body || {};
+  if (!name || !category) return res.status(400).json({ error: 'name and category are required' });
+  const angles = studio.anglesFor(category);
+  const manualSources = req.body?.sources || {};
+  const baseQuery = `${brand || ''} ${name}`.trim();
+  const latinQuery = baseQuery.replace(/[^\u0000-\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
+  const tokens = latinQuery.toLowerCase().split(/\s+/).filter(t => t.length > 2);
+  const gallery = { images: [], poster: null, warnings: [] };
+  const usedHashes = [];
+  for (const angle of angles) {
+    try {
+      const manual = manualSources[angle.key];
+      let candidates;
+      if (manual) candidates = [{ url: manual, title: baseQuery, page: manual, width: 1200, height: 900, provider: 'manual', source: 'manual url' }];
+      else candidates = (await studio.searchImages(`${latinQuery} ${angle.q}`.trim()))
+        .filter(c => (c.width || 0) >= 400);
+      const matched = manual ? candidates : candidates.filter(c => tokens.some(t => (c.title || '').toLowerCase().includes(t)) || tokens.some(t => (c.page || '').toLowerCase().includes(t)));
+      let chosen = null, verified = true;
+      const pool = matched.length ? matched : candidates;
+      for (const c of pool) {
+        try {
+          const { buffer } = await studio.fetchFollow(c.url);
+          if (!studio.sniff(buffer)) throw new Error('bad image');
+          const h = await studio.aHash(buffer);
+          if (usedHashes.some(u => studio.hamming(u, h) < 6)) continue; // duplicate
+          chosen = { c, buffer, h };
+          break;
+        } catch (_e) { /* try next candidate */ }
+      }
+      if (!chosen) { gallery.warnings.push(`نمای «${angle.fa}» یافت نشد — می‌توانید دستی آپلود کنید`); gallery.images.push({ angle: angle.key, fa: angle.fa, status: 'missing', source: '', url: '' }); continue; }
+      if (!matched.length) { verified = false; gallery.warnings.push(`نمای «${angle.fa}»: تصویری با تطابق دقیق مدل یافت نشد؛ بهترین گزینه به‌عنوان «نیازمند تأیید» گذاشته شد — بازبینی کنید`); }
+      usedHashes.push(chosen.h);
+      const slug = studio.slugify(`${brand || ''}-${name}-${angle.key}`);
+      const saved = await studio.processProductImage(chosen.buffer, slug);
+      gallery.images.push({ angle: angle.key, fa: angle.fa, status: verified ? 'ok' : 'unverified', ...saved, source: chosen.c.page || chosen.c.url });
+    } catch (e) {
+      gallery.warnings.push(`خطا در نمای «${angle.fa}»: ${e.message}`);
+      gallery.images.push({ angle: angle.key, fa: angle.fa, status: 'error', source: '', url: '' });
+    }
+  }
+  // poster from the first successful photo
+  try {
+    const okImg = gallery.images.find(g => g.url);
+    if (okImg) {
+      const buf = fs.readFileSync(path.join(studio.STORAGE_DIR, 'products', okImg.file));
+      const poster = await studio.buildSpecPoster({ imageBuffer: buf, name, brand, specs: specs || [], category });
+      gallery.poster = { angle: 'poster', fa: 'پوستر مشخصات', status: okImg.status === 'ok' ? 'ok' : 'unverified', ...studio.saveProductImage(studio.slugify(`${brand || ''}-${name}-poster`), poster), source: okImg.source };
+    } else gallery.warnings.push('پوستر مشخصات به علت نبود عکس محصول ساخته نشد');
+  } catch (e) { gallery.warnings.push('خطا در ساخت پوستر: ' + e.message); }
+  if (product_id) await pool.query('UPDATE products SET images = $1 WHERE id = $2', [JSON.stringify({ ...gallery, saved: false }), product_id]);
+  res.json(gallery);
+});
+
+app.post('/api/admin/gallery/process', requireAdmin, async (req, res) => {
+  try {
+    const { image, angle, category, name, brand } = req.body || {};
+    let buffer;
+    if (image && image.startsWith('data:')) {
+      const b64 = image.split(',')[1];
+      buffer = Buffer.from(b64, 'base64');
+    } else if (image && /^https?:\/\//.test(image)) {
+      buffer = (await studio.fetchFollow(image)).buffer;
+    } else return res.status(400).json({ error: 'image (dataURL or URL) is required' });
+    if (!studio.sniff(buffer)) return res.status(400).json({ error: 'فایل تصویر معتبر نیست' });
+    const slug = studio.slugify(`${brand || ''}-${name || 'item'}-${angle || 'manual'}-${Date.now() % 100000}`);
+    const saved = await studio.processProductImage(buffer, slug);
+    res.json({ angle: angle || 'manual', fa: angle || 'دستی', status: 'ok', ...saved, source: /^https?:/.test(image) ? image : 'manual upload' });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/admin/gallery/save', requireAdmin, async (req, res) => {
+  try {
+    const { product_id, images, poster, main } = req.body || {};
+    if (!product_id) return res.status(400).json({ error: 'product_id is required' });
+    const okImages = (images || []).filter(i => i.status === 'ok');
+    const list = [];
+    if ((main === 'poster' || !main) && poster && poster.url) list.push({ angle: 'poster', url: poster.url, source: poster.source || '' });
+    for (const i of okImages) list.push({ angle: i.angle, url: i.url, source: i.source || '' });
+    const mainUrl = list[0] ? list[0].url : null;
+    const { rows } = await pool.query(
+      `UPDATE products SET images = $1, main_image = $2, image = COALESCE($2, image), gallery_approved = TRUE WHERE id = $3 RETURNING id, images, main_image`,
+      [JSON.stringify(list), mainUrl, product_id]);
+    if (!rows[0]) return res.status(404).json({ error: 'product not found' });
+    res.json({ saved: list.length, product: rows[0] });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/admin/products/:id', requireAdmin, async (req, res) => {
+  const { rows } = await pool.query('SELECT * FROM products WHERE id = $1', [req.params.id]);
+  if (!rows[0]) return res.status(404).json({ error: 'not found' });
+  res.json(rows[0]);
+});
+
 // ---------- admin: subcategories CRUD (admin + accounting) ----------
 app.post('/api/admin/subcategories', requireAdmin, async (req, res) => {
   const { category_slug, name, search } = req.body || {};
@@ -311,7 +423,7 @@ app.get('/api/products', async (req, res) => {
   if (brand) { params.push(brand); conds.push(`p.brand = $${params.length}`); }
   if (search) { params.push(`%${search}%`); conds.push(`(p.name ILIKE $${params.length} OR p.short_desc ILIKE $${params.length} OR p.specs::text ILIKE $${params.length})`); }
   const { rows } = await pool.query(
-    `SELECT p.id, p.name, p.category_slug, p.brand, p.tag, p.image, p.short_desc, p.specs, p.created_at
+    `SELECT p.id, p.name, p.category_slug, p.brand, p.tag, p.image, p.main_image, p.images, p.short_desc, p.specs, p.created_at
      FROM products p WHERE ${conds.join(' AND ')} ORDER BY p.id DESC`, params);
   res.json(rows);
 });
@@ -411,13 +523,13 @@ app.get('/api/admin/products', requireAdmin, async (_req, res) => {
 });
 app.post('/api/admin/products', requireAdmin, async (req, res) => {
   const { name, category_slug, brand, tag, image, short_desc, specs } = req.body || {};
-  if (!name || !category_slug || !image || !short_desc) {
-    return res.status(400).json({ error: 'name, category_slug, image and short_desc are required' });
+  if (!name || !category_slug || !short_desc) {
+    return res.status(400).json({ error: 'name, category_slug and short_desc are required' });
   }
   const { rows } = await pool.query(
     `INSERT INTO products (name, category_slug, brand, tag, image, short_desc, specs)
      VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-    [name, category_slug, brand || null, tag || null, image, short_desc,
+    [name, category_slug, brand || null, tag || null, image || 'assets/images/product-1.jpg', short_desc,
      JSON.stringify(Array.isArray(specs) ? specs : [])]);
   res.status(201).json(rows[0]);
 });

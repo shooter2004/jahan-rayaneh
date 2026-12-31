@@ -48,6 +48,11 @@ CREATE TABLE IF NOT EXISTS basket_items (
   PRIMARY KEY (user_id, product_id)
 );
 
+-- ============ Product image galleries (Smart Image Studio) ============
+ALTER TABLE products ADD COLUMN IF NOT EXISTS images JSONB NOT NULL DEFAULT '[]';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS main_image TEXT;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS gallery_approved BOOLEAN NOT NULL DEFAULT FALSE;
+
 -- ============ Orders (placed from the basket, paid via gateway or on delivery) ============
 CREATE TABLE IF NOT EXISTS orders (
   id SERIAL PRIMARY KEY,

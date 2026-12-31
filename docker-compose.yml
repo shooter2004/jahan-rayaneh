@@ -33,12 +33,19 @@ services:
       DB_NAME: jahanrayaneh
       ADMIN_KEY: jahan-admin-key
       PORT: 3000
+      STORAGE_DIR: /storage
+      IMAGE_PROVIDER: ${IMAGE_PROVIDER:-auto}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GOOGLE_CSE_ID: ${GOOGLE_CSE_ID:-}
+    volumes:
+      - ./storage:/storage
+      - ./frontend/assets/images/logo.jpg:/app/branding/logo.jpg:ro
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
 
-  # ---------- nginx frontend (static shop + /api proxy) ----------
+  # ---------- nginx frontend (static shop + /api proxy + /storage) ----------
   web:
     build:
       context: ./frontend
@@ -46,6 +53,8 @@ services:
     container_name: jahan-web
     ports:
       - "8080:80"
+    volumes:
+      - ./storage:/usr/share/nginx/html/storage:ro
     depends_on:
       - api
     restart: unless-stopped

@@ -116,16 +116,29 @@
           </div>
           <div class="row">
             <div style="flex:1"><label>دسته</label>
-              <select id="p-cat"><option value="laptop">لپ‌تاپ</option><option value="accessory">جانبی</option><option value="office">ماشین‌های اداری</option></select>
+              <select id="p-cat"><option value="laptop">لپ‌تاپ</option><option value="accessory">جانبی</option><option value="office">ماشین‌های اداری</option><option value="graphics-card">کارت گرافیک</option><option value="monitor">مانیتور</option></select>
             </div>
             <div style="flex:1"><label>برچسب (اختیاری)</label><input id="p-tag" placeholder="مثلا: پرفروش" /></div>
-            <div style="flex:2"><label>مسیر عکس</label><input id="p-image" placeholder="assets/images/product-5.jpg" /></div>
+            <div style="flex:2"><label>مسیر عکس (خالی = خودکار)</label><input id="p-image" placeholder="assets/images/product-5.jpg" /></div>
           </div>
           <label>توضیح کوتاه (زیر عکس)</label>
           <input id="p-desc" />
           <label>مشخصات (هر خط یک مورد)</label>
           <textarea id="p-specs" placeholder="پردازنده: ...&#10;رم: ..."></textarea>
-          <button class="submit-btn" id="addProductBtn">ثبت محصول</button>
+          <button class="submit-btn" id="saveProductBtn">ذخیره محصول</button>
+          <div class="card" id="galleryStudio" style="margin-top:18px;background:#fbfaff">
+            <h3>استودیو تصویر — گالری چند‌زاویه‌ای خودکار</h3>
+            <p style="font-size:10.5px;color:#817b91;margin:0 0 10px">ابتدا محصول را ذخیره کنید، سپس با یک کلیک ۴ عکس از اینترنت (۴ زاویه) + پوستر مشخصات ساخته می‌شود.</p>
+            <div class="filters">
+              <button class="fchip" id="genGalleryBtn">⚡ ساخت گالری کامل</button>
+              <button class="fchip" id="searchImagesBtn">🔎 جستجوی تصاویر</button>
+              <button class="fchip" id="approveAllBtn">✓ تأیید همه</button>
+              <button class="fchip" id="saveGalleryBtn" style="background:var(--green);color:#fff;border-color:transparent">💾 ذخیره در گالری محصول</button>
+            </div>
+            <div id="galleryStatus" style="font-size:10.5px;color:#817b91;margin-bottom:8px"></div>
+            <div id="galleryPreviews" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px"></div>
+            <div id="galleryWarnings" style="font-size:10.5px;color:var(--gold,#b58a00);margin-top:8px"></div>
+          </div>
         </div>
       </section>
     </div>
@@ -293,10 +306,11 @@
       <div class="card" style="overflow:auto"><table><tr><th></th><th>نام</th><th>دسته</th><th>برند</th><th>مشخصات</th><th></th></tr>`+
       ALLPRODUCTS.map(p=>{
         const inactive=!p.is_active;
-        return `<tr class="${inactive?'inactive-row':''}"><td class="img-cell"><img src="${p.image}" alt=""></td><td>${p.name}${inactive?' <span class="pay-badge pb-failed">غیرفعال</span>':''}</td><td><span class="pay-badge" style="background:var(--lav);color:var(--purple)">${p.category_slug}</span></td><td>${p.brand||'—'}</td><td style="max-width:260px;font-size:10px;color:#817b91">${(p.specs||[]).slice(0,3).join(' · ')}</td><td>${inactive
+        return `<tr class="${inactive?'inactive-row':''}"><td class="img-cell"><img src="${p.main_image||p.image}" alt=""></td><td>${p.name}${inactive?' <span class="pay-badge pb-failed">غیرفعال</span>':''}${p.images&&p.images.length?` <span class="pay-badge pb-paid">${p.images.length} عکس</span>`:''}</td><td><span class="pay-badge" style="background:var(--lav);color:var(--purple)">${p.category_slug}</span></td><td>${p.brand||'—'}</td><td style="max-width:260px;font-size:10px;color:#817b91">${(p.specs||[]).slice(0,3).join(' · ')}</td><td>${inactive
           ?`<button class="restore-btn" data-restore="${p.id}">فعال‌سازی</button>`
-          :`<button class="del-btn" data-del="${p.id}">حذف</button>`}</td></tr>`;
+          :`<button class="del-btn" data-del="${p.id}">حذف</button> <button class="restore-btn" data-edit="${p.id}">ویرایش</button>`}</td></tr>`;
       }).join('')+'</table></div>';
+      box.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>loadEditProduct(Number(b.dataset.edit))));
       box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
         if(!confirm('این محصول حذف شود؟ (قابل بازیابی است)'))return;
         await api('/api/admin/products/'+b.dataset.del,{method:'DELETE'});
@@ -319,18 +333,144 @@
       }catch(e){box.innerHTML='<div class="card empty">خطا در دریافت کاربران</div>'}
     }
 
-    $('#addProductBtn').addEventListener('click',async()=>{
+    let EDIT_ID=null,GALLERY={images:[],poster:null,warnings:[]};
+    $('#saveProductBtn').addEventListener('click',async()=>{
       const specs=$('#p-specs').value.split('\n').map(s=>s.trim()).filter(Boolean);
+      const payload={
+        name:$('#p-name').value.trim(),category_slug:$('#p-cat').value,
+        brand:$('#p-brand').value||null,tag:$('#p-tag').value.trim()||null,
+        image:$('#p-image').value.trim()||null,short_desc:$('#p-desc').value.trim(),specs
+      };
       try{
-        await api('/api/admin/products',{method:'POST',body:JSON.stringify({
-          name:$('#p-name').value.trim(),category_slug:$('#p-cat').value,
-          brand:$('#p-brand').value||null,tag:$('#p-tag').value.trim()||null,
-          image:$('#p-image').value.trim(),short_desc:$('#p-desc').value.trim(),specs
-        })});
-        toast('محصول ثبت شد ✓');
-        ['p-name','p-tag','p-image','p-desc','p-specs'].forEach(id=>$('#'+id).value='');
+        if(EDIT_ID){
+          const patch={...payload};
+          if(!patch.image)delete patch.image;
+          await api('/api/admin/products/'+EDIT_ID,{method:'PUT',body:JSON.stringify(patch)});
+          toast('محصول ویرایش شد ✓');
+        }else{
+          if(!payload.image)delete payload.image;
+          const created=await api('/api/admin/products',{method:'POST',body:JSON.stringify(payload)});
+          EDIT_ID=created.id;
+          toast('محصول ثبت شد ✓ (شناسه '+EDIT_ID+') — حالا گالری تصاویر بسازید');
+        }
+        $('#galleryStatus').textContent='محصول ذخیره شد (شناسه '+EDIT_ID+')';
         loadProducts();loadDashboard();
       }catch(e){toast(e.message||'خطا در ثبت محصول — فیلدهای لازم را کامل کنید')}
+    });
+    function loadEditProduct(id){
+      api('/api/admin/products/'+id).then(p=>{
+        EDIT_ID=p.id;
+        $('#p-name').value=p.name;$('#p-brand').value=p.brand||'';$('#p-cat').value=p.category_slug;
+        $('#p-tag').value=p.tag||'';$('#p-image').value=p.main_image||p.image||'';
+        $('#p-desc').value=p.short_desc||'';$('#p-specs').value=(p.specs||[]).join('\n');
+        const imgs=p.images||[];
+        GALLERY={images:imgs.filter(i=>i.angle!=='poster'),poster:imgs.find(i=>i.angle==='poster')||null,warnings:[]};
+        renderGallery();
+        document.querySelector('.tab[data-tab="add"]').click();
+        toast('ویرایش محصول '+p.id+' — فرم پر شد');
+      }).catch(()=>toast('خطا در بارگذاری محصول'));
+    }
+
+    // ===== Smart Product Image Studio =====
+    const FA_LABEL={front:'نمای جلو',rear:'نمای پشت',closed:'نمای بسته',angled:'نمای سه‌رخ',poster:'پوستر مشخصات',manual:'دستی'};
+    function galleryModel(){return $('#p-cat').value}
+    function galleryQueryBase(){return ($('#p-brand').value+' '+$('#p-name').value).trim()}
+    function renderGallery(){
+      const box=$('#galleryPreviews');
+      const slots=[...['front','rear','closed','angled'].map(a=>GALLERY.images.find(x=>x.angle===a)||{angle:a,status:'empty'}),{angle:'poster',...(GALLERY.poster||{status:'empty'})}];
+      box.innerHTML=slots.map(g=>`
+        <div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center">
+          <div style="height:110px;border-radius:10px;overflow:hidden;background:#f6f1fc;display:grid;place-items:center">
+            ${g.url?`<img src="${g.url}" style="width:100%;height:100%;object-fit:cover">`:`<span style="font-size:10px;color:#817b91">${g.status==='missing'?'یافت نشد':'خالی'}</span>`}
+          </div>
+          <b style="font-size:9.5px;display:block;margin:5px 0 2px">${FA_LABEL[g.angle]||g.angle}</b>
+          <small style="font-size:8.5px;color:${g.status==='ok'?'var(--green)':g.status==='unverified'?'var(--gold,#b58a00)':'var(--red)'};display:block;min-height:14px">${g.status==='ok'?'آماده':g.status==='unverified'?'نیاز به تأیید مدل':g.status==='missing'?'یافت نشد':g.status==='error'?'خطا':''}</small>
+          <div style="display:flex;gap:3px;justify-content:center;margin-top:3px;flex-wrap:wrap">
+            <button class="del-btn" style="padding:2px 7px;font-size:9px" data-gsearch="${g.angle}" title="جستجوی دوباره">🔎</button>
+            <label class="del-btn" style="padding:2px 7px;font-size:9px;cursor:pointer" title="آپلود دستی">⬆<input type="file" accept="image/*" data-gupload="${g.angle}" hidden></label>
+            ${g.angle!=='poster'?`<button class="del-btn" style="padding:2px 7px;font-size:9px" data-gmain="${g.angle}" title="تصویر اصلی">★</button>`:''}
+            <button class="del-btn" style="padding:2px 7px;font-size:9px" data-gorder="${g.angle}" data-dir="1" title="جابه‌جایی با بعدی">↔</button>
+          </div>
+          ${g.source?`<a href="${g.source}" target="_blank" style="font-size:7.5px;color:#817b91;word-break:break-all;display:block;margin-top:3px">منبع ↗</a>`:''}
+        </div>`).join('');
+      $('#galleryWarnings').innerHTML=(GALLERY.warnings||[]).map(w=>'⚠ '+w).join('<br>');
+      box.querySelectorAll('[data-gsearch]').forEach(b=>b.addEventListener('click',()=>regenAngle(b.dataset.gsearch)));
+      box.querySelectorAll('[data-gupload]').forEach(inp=>inp.addEventListener('change',()=>{
+        const f=inp.files[0];if(!f)return;
+        const rd=new FileReader();
+        rd.onload=async()=>{await processSlot(inp.dataset.gupload,rd.result)};
+        rd.readAsDataURL(f);
+      }));
+      box.querySelectorAll('[data-gmain]').forEach(b=>b.addEventListener('click',()=>{
+        const it=GALLERY.images.find(x=>x.angle===b.dataset.gmain);
+        if(it&&it.url){$('#p-image').value=it.url;toast('تصویر اصلی تنظیم شد ✓')}
+      }));
+      box.querySelectorAll('[data-gorder]').forEach(b=>b.addEventListener('click',()=>{
+        const order=['poster','front','rear','closed','angled'];
+        const arr=order.map(a=>a==='poster'?(GALLERY.poster||null):GALLERY.images.find(x=>x.angle===a)).filter(Boolean);
+        const i=arr.findIndex(x=>x.angle===b.dataset.gorder);
+        if(i>-1&&i+1<arr.length){const t=arr[i];arr[i]=arr[i+1];arr[i+1]=t;
+          GALLERY.poster=arr.find(x=>x.angle==='poster')||null;
+          GALLERY.images=arr.filter(x=>x.angle!=='poster');
+          renderGallery();}
+      }));
+    }
+    async function processSlot(angle,dataUrl){
+      $('#galleryStatus').textContent='در حال پردازش تصویر...';
+      try{
+        const r=await api('/api/admin/gallery/process',{method:'POST',body:JSON.stringify({image:dataUrl,angle,category:galleryModel(),name:$('#p-name').value.trim(),brand:$('#p-brand').value})});
+        const ex=GALLERY.images.find(x=>x.angle===angle);
+        if(ex)Object.assign(ex,{status:'ok',url:r.url,file:r.file,source:r.source});
+        else GALLERY.images.push({angle,fa:FA_LABEL[angle]||angle,status:'ok',url:r.url,file:r.file,source:r.source});
+        $('#galleryStatus').textContent='';renderGallery();toast('تصویر پردازش و برند شد ✓');
+      }catch(e){$('#galleryStatus').textContent='';toast(e.message||'خطا در پردازش')}
+    }
+    async function regenAngle(angle){
+      if(!galleryQueryBase())return toast('نام و برند محصول را کامل کنید');
+      $('#galleryStatus').textContent='در حال جستجوی دوباره...';
+      try{
+        const r=await api('/api/admin/image-search',{method:'POST',body:JSON.stringify({q:galleryQueryBase()+' '+angle})});
+        const cand=(r.results||[])[0];
+        if(!cand){$('#galleryStatus').textContent='نتیجه‌ای یافت نشد — آپلود دستی را استفاده کنید';return}
+        await processSlot(angle,cand.url);
+      }catch(e){$('#galleryStatus').textContent='';toast(e.message||'خطا در جستجو')}
+    }
+    $('#genGalleryBtn').addEventListener('click',async()=>{
+      if(!EDIT_ID)return toast('ابتدا محصول را ذخیره کنید');
+      if(!galleryQueryBase())return toast('نام محصول و برند را وارد کنید');
+      const btn=$('#genGalleryBtn');btn.textContent='⏳ در حال ساخت...';btn.disabled=true;
+      $('#galleryStatus').textContent='جستجوی اینترنتی + پردازش + برندینگ... (۱۵-۶۰ ثانیه)';
+      $('#galleryPreviews').innerHTML='';
+      try{
+        const specs=$('#p-specs').value.split('\n').map(s=>s.trim()).filter(Boolean);
+        const g=await api('/api/admin/gallery/generate',{method:'POST',body:JSON.stringify({
+          name:$('#p-name').value.trim(),brand:$('#p-brand').value,category:galleryModel(),specs,product_id:EDIT_ID})});
+        GALLERY={images:g.images.filter(i=>i.angle!=='poster'),poster:g.images.find(i=>i.angle==='poster')||null,warnings:g.warnings||[]};
+        renderGallery();
+        toast(GALLERY.images.filter(i=>i.status==='ok').length+' تصویر + پوستر ساخته شد');
+      }catch(e){toast(e.message||'خطا در ساخت گالری');}
+      btn.textContent='⚡ ساخت گالری کامل';btn.disabled=false;
+    });
+    $('#searchImagesBtn').addEventListener('click',async()=>{
+      if(!galleryQueryBase())return toast('نام محصول و برند را وارد کنید');
+      $('#galleryStatus').textContent='در حال جستجو...';
+      try{
+        const r=await api('/api/admin/image-search',{method:'POST',body:JSON.stringify({q:galleryQueryBase()})});
+        $('#galleryStatus').textContent=(r.results||[]).length+' نتیجه یافت شد — برای هر زاویه «جستجوی دوباره» بزنید';
+      }catch(e){$('#galleryStatus').textContent='';toast(e.message||'خطا در جستجو')}
+    });
+    $('#approveAllBtn').addEventListener('click',()=>{
+      GALLERY.images.forEach(i=>{if(i.url)i.status='ok'});
+      if(GALLERY.poster&&GALLERY.poster.url)GALLERY.poster.status='ok';
+      renderGallery();toast('همه تصاویر موجود تأیید شدند ✓');
+    });
+    $('#saveGalleryBtn').addEventListener('click',async()=>{
+      if(!EDIT_ID)return toast('ابتدا محصول را ذخیره کنید');
+      try{
+        const r=await api('/api/admin/gallery/save',{method:'POST',body:JSON.stringify({product_id:EDIT_ID,images:GALLERY.images,poster:GALLERY.poster,main:'poster'})});
+        toast('گالری ذخیره شد ✓ ('+r.saved+' تصویر) — تصویر اصلی: پوستر');
+        loadProducts();
+      }catch(e){toast(e.message||'خطا در ذخیره گالری')}
     });
 
     // ===== site content (hero slides + subcategories) =====
